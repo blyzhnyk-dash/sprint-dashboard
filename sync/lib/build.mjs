@@ -118,8 +118,15 @@ export function buildRows(cfg, ctx) {
   }
 
   const childKeysInRows = new Set();
+  // Report scope filters (config.scope). Release-plan items are always shown.
+  const scope = cfg.scope || {};
+  const exTypes = new Set(scope.excludeIssueTypes || []), exProjects = new Set(scope.excludeProjects || []);
+  const excluded = (top, row) =>
+    exTypes.has(top.type) || exProjects.has(top.key.split('-')[0]) ||
+    (scope.hideDoneBeforeSprint && row.reportBucket === 'previous' && row.children.every(c => c.bucket === 'previous' || c.bucket === 'excluded'));
   const childrenOf = top => {
-    const list = [...new Set([...top.ganttChildren, ...top.subtaskKeys])].filter(k => get(k) && !planByKey.has(k));
+    // Stories (and planned keys) are rows of their own, never children of an epic/story.
+    const list = [...new Set([...top.ganttChildren, ...top.subtaskKeys])].filter(k => get(k) && !planByKey.has(k) && !H.isStory(get(k)));
     return list;
   };
 
@@ -150,11 +157,11 @@ export function buildRows(cfg, ctx) {
     };
     const kids = children.map(c => ({
       key: c.key,
-      name: c.name,
+      name: c.name.length > 140 ? c.name.slice(0, 137) + '…' : c.name,
       status: c.status,
       jiraEstimate: c.estimate,
       bucket: bucketOf(c),
-      inSprint: sprintKeys.has(c.key),
+      ...(sprintKeys.has(c.key) ? {} : { inSprint: false }),
       ...(H.teamOf(c) && H.teamOf(c) !== teamId ? { team: cfg.teams[H.teamOf(c)]?.title || c.jiraTeamName } : (c.jiraTeamName && !H.teamOf(c) ? { team: c.jiraTeamName } : {})),
     }));
     for (const k of childKeys) childKeysInRows.add(k);
@@ -176,14 +183,14 @@ export function buildRows(cfg, ctx) {
       children: kids,
       reportBucket: bucketOf(top),
       progressScope: 'full-linked',
-      confidence: 'jira',
-      inSprint: sprintKeys.has(top.key) || kids.some(k => k.inSprint),
+      ...(sprintKeys.has(top.key) || kids.some(k => k.inSprint !== false) ? {} : { inSprint: false }),
       ...(H.isAdHoc(top) ? { adhocLabel: true } : {}),
       ...(plan ? { release: plan.category, ...(plan.note ? { note: plan.note } : {}), ...(plan.uncertain ? { uncertain: true } : {}) } : {}),
       ...(ownTeam && ownTeam !== teamId ? { executorTeam: cfg.teams[ownTeam]?.title || top.jiraTeamName } : {}),
       ...(!ownTeam && top.jiraTeamName && plan ? { executorTeam: top.jiraTeamName } : {}),
       ...(period === 'next' ? { period: 'next', planned: estimate } : {}),
     };
+    if (!plan && excluded(top, row)) continue;
     if (!plan && H.isAdHoc(top)) adHoc.push(row); else records.push(row);
   }
 

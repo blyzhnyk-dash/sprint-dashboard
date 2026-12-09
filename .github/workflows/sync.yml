@@ -7,6 +7,10 @@ on:
         description: "Номер All Sprint (пусто = активный)"
         required: false
         default: ""
+      remigrate:
+        description: "Повторить перенос правок из архива (только если в отчёте ещё нет правок)"
+        type: boolean
+        default: false
       requested_by:
         description: "Кто запустил"
         required: false
@@ -39,6 +43,7 @@ jobs:
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           SPRINT: ${{ inputs.sprint }}
+          REMIGRATE: ${{ inputs.remigrate && '1' || '' }}
           REQUESTED_BY: ${{ inputs.requested_by || github.actor }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: node sync.mjs

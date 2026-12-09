@@ -76,3 +76,16 @@ test('migration of archive edits by Jira key', () => {
   assert.equal(patch.additions[0].jiraEstimate, 3);
   assert.equal(patch.additions[0].section, 'План · Технические задачи');
 });
+
+test('epic does not swallow its stories', () => {
+  const ON = cfg.teams.onboarding.jiraTeamId;
+  const list = [
+    raw('CB-1', { type: 'Epic', team: ON, links: [gantt('inwardIssue', 'CB-2'), gantt('inwardIssue', 'CB-3')] }),
+    raw('CB-2', { type: 'Story', team: ON, links: [gantt('outwardIssue', 'CB-1'), gantt('inwardIssue', 'CB-4')] }),
+    raw('CB-3', { type: 'Task', team: ON, links: [gantt('outwardIssue', 'CB-1')] }),
+    raw('CB-4', { type: 'Task', team: ON, links: [gantt('outwardIssue', 'CB-2')] }),
+  ];
+  const iss = new Map(list.map(r => [r.key, normalize(r, cfg)]));
+  const res = buildRows(cfg, { issues: iss, sprintKeys: new Set(['CB-1', 'CB-2', 'CB-3', 'CB-4']), plans: new Map(), history: new Map(), period: 'current', sprintStart });
+  assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['CB-1', ['CB-3']], ['CB-2', ['CB-4']]]);
+});

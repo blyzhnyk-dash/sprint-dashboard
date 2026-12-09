@@ -90,7 +90,7 @@ const GOAL_FIELDS = 'id key name url description';
 /** Find release goals ("… v.1.67") and return Map teamId -> {goal, plan}. */
 export async function loadReleaseGoals(jira, cfg, release, log) {
   const container = `ari:cloud:townsquare::site/${cfg.atlassianSiteId}`;
-  const query = `query ReleaseGoals($c: String!, $s: String!) {
+  const query = `query ReleaseGoals($c: ID!, $s: String!) {
     goals_search(containerId: $c, searchString: $s, first: 50) @optIn(to: "Townsquare") {
       edges { node { ${GOAL_FIELDS} } }
     }

@@ -177,7 +177,9 @@ async function main() {
   const exists = (await ref.get()).exists;
   await d.doc(`reports/${reportId}/jira/snapshot`).set(snapshot);
   let migration = null;
-  if (!exists) {
+  const remigrate = exists && process.env.REMIGRATE === '1' && ((await ref.get()).data().revision || 0) === 0;
+  if (remigrate) log('  Повторный перенос правок: в новом отчёте ещё нет ручных изменений');
+  if (!exists || remigrate) {
     let patch = emptyPatch(generated);
     if (n === 149) {
       const archive = await d.doc('reports/current').get();
@@ -189,7 +191,7 @@ async function main() {
         await d.doc(`reports/${reportId}/jira/migration`).set({ at: generated, ...migration });
       }
     }
-    await ref.set({ patch, revision: 0, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(), updatedBy: 'синхронизация' });
+    await ref.set({ patch, revision: 0, ...(exists ? {} : { createdAt: FieldValue.serverTimestamp() }), updatedAt: FieldValue.serverTimestamp(), updatedBy: 'синхронизация' }, { merge: true });
   }
   const title = `Sprint ${n} · релиз ${release}`;
   await ref.set({ meta: { title, sprint: n, release, snapshotGenerated: generated, warnings: warnings.length } }, { merge: true });
