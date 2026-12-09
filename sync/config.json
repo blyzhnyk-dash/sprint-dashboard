@@ -95,8 +95,16 @@
     }
   },
   "scope": {
-    "excludeIssueTypes": [],
-    "excludeProjects": [],
+    "excludeIssueTypes": [
+      "BA task",
+      "Idea Task",
+      "Marketing Task",
+      "AQA Task"
+    ],
+    "excludeProjects": [
+      "BA",
+      "MAR"
+    ],
     "hideDoneBeforeSprint": false,
     "comment": "Что не показывать в отчёте (кроме задач из плана релиза)"
   }
