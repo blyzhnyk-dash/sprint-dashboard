@@ -88,7 +88,8 @@ test('epic does not swallow its stories', () => {
   ];
   const iss = new Map(list.map(r => [r.key, normalize(r, cfg)]));
   const res = buildRows(cfg, { issues: iss, sprintKeys: new Set(['CB-1', 'CB-2', 'CB-3', 'CB-4']), plans: new Map(), history: new Map(), period: 'current', sprintStart });
-  assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['CB-1', ['CB-3']], ['CB-2', ['CB-4']]]);
+  // epic is hidden: its story stays a root, its loose task becomes its own row
+  assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['CB-2', ['CB-4']], ['CB-3', []]]);
 });
 
 test('ad-hoc child of a story becomes its own ad-hoc row, even if its type is excluded', () => {
@@ -121,4 +122,20 @@ test('BA project and BA task type are hidden everywhere', () => {
   assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['PC-1', ['PC-3']]]);
   assert.equal(res.adHoc.length, 0);
   assert.equal(res.warnings.length, 0);
+});
+
+test('BA idea -> stories -> dev tasks; epic above stories is not a row', () => {
+  const ON = cfg.teams.onboarding.jiraTeamId;
+  const list = [
+    raw('BA-4663', { type: 'Idea Task', team: ON, links: [gantt('inwardIssue', 'CB-20885'), gantt('inwardIssue', 'CB-19011')] }),
+    raw('CB-19432', { type: 'Epic', team: ON, links: [gantt('inwardIssue', 'CB-20885'), gantt('inwardIssue', 'CB-30000')] }),
+    raw('CB-20885', { type: 'Story', team: ON, links: [gantt('outwardIssue', 'BA-4663'), gantt('outwardIssue', 'CB-19432'), gantt('inwardIssue', 'CB-20896')] }),
+    raw('CB-20896', { team: ON, est: 5, links: [gantt('outwardIssue', 'CB-20885')] }),
+    raw('CB-19011', { team: ON, links: [gantt('outwardIssue', 'BA-4663')] }),
+    raw('CB-30000', { team: ON, links: [gantt('outwardIssue', 'CB-19432')] }),
+  ];
+  const iss = new Map(list.map(r => [r.key, normalize(r, cfg)]));
+  const res = buildRows(cfg, { issues: iss, sprintKeys: new Set(list.map(r => r.key)), plans: new Map(), history: new Map(), period: 'current', sprintStart });
+  assert.deepEqual(res.records.map(r => [r.key, r.section, r.children.map(c => c.key)]),
+    [['CB-20885', 'План · Story', ['CB-20896']], ['CB-19011', 'План · Технические задачи', []], ['CB-30000', 'План · Технические задачи', []]]);
 });

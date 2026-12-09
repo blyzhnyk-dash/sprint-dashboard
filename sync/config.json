@@ -81,8 +81,7 @@
     "ad_hoc"
   ],
   "storyIssueTypes": [
-    "Story",
-    "Epic"
+    "Story"
   ],
   "hierarchyLinkType": "Hierarchy [Gantt]",
   "manualPlans": {
@@ -113,9 +112,10 @@
       ],
       "issueTypes": [
         "BA task",
-        "Idea Task"
+        "Idea Task",
+        "Epic"
       ],
-      "comment": "Не разработка: не показывать нигде — ни строкой, ни в плане релиза, ни внутри Story"
+      "comment": "Не разработка и контейнеры над Story (BA-задачи, эпики): не показывать нигде. Корень отчёта — Story, созданная BA."
     }
   }
 }
