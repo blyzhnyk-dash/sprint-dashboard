@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { normalize, buildRows } from '../lib/build.mjs';
+import { migrateArchiveEdits } from '../lib/migrate.mjs';
+
+const cfg = JSON.parse(readFileSync(new URL('../config.json', import.meta.url)));
+const PAY = cfg.teams.payments.jiraTeamId, PROD = cfg.teams.products.jiraTeamId, INTEG = '84b2b222-x';
+const gantt = (dir, key) => ({ type: { name: 'Hierarchy [Gantt]' }, [dir]: { key } });
+const raw = (key, f) => ({ key, id: key, fields: {
+  summary: key + ' name', status: { name: f.status || 'In Progress' }, issuetype: { name: f.type || 'Task', subtask: !!f.subtask },
+  labels: f.labels || [], issuelinks: f.links || [], subtasks: [], timetracking: f.est ? { originalEstimateSeconds: f.est * 3600 } : {},
+  customfield_10400: f.team ? { id: f.team, name: 'T' } : null, customfield_10104: [], parent: f.parent ? { key: f.parent } : null } });
+
+const all = [
+  raw('PC-14554', { type: 'Story', status: 'Ready for pre-release', team: PAY, links: [gantt('inwardIssue', 'PC-14555'), gantt('inwardIssue', 'PC-14556'), gantt('inwardIssue', 'PC-14537')] }),
+  raw('PC-14555', { status: 'Ready for release', team: INTEG, links: [gantt('outwardIssue', 'PC-14554')] }),
+  raw('PC-14556', { status: 'Ready for release', team: PAY, est: 3, links: [gantt('outwardIssue', 'PC-14554')] }),
+  raw('PC-14537', { status: 'Done', team: PAY, est: 8, type: 'BA task', links: [gantt('outwardIssue', 'PC-14554')] }),
+  raw('PC-14883', { status: 'Done', team: PROD, est: 1, labels: ['BE', 'ad-hoc'] }),
+  raw('PC-14548', { type: 'Story', status: 'Ready for development', team: PAY }),
+  raw('PC-14900', { status: 'Developing', team: PAY, est: 4 }),
+  raw('PC-14826', { status: 'Developing', labels: ['ad-hoc'] }),
+  raw('PC-12393', { type: 'Story', status: 'In Progress', team: PAY }),
+  raw('BD-1', { type: 'Story', team: 'bigdata-id' }),
+];
+const issues = new Map(all.map(r => [r.key, normalize(r, cfg)]));
+const sprintKeys = new Set(['PC-14554', 'PC-14555', 'PC-14556', 'PC-14883', 'PC-14548', 'PC-14900', 'PC-14826', 'BD-1']);
+const history = new Map([
+  ['PC-14537', [{ at: '2026-11-13T18:10:00Z', from: 'In Progress', to: 'Done' }]],
+  ['PC-14556', [{ at: '2026-11-25T13:06:00Z', from: 'Testing', to: 'Ready for release' }]],
+  ['PC-14555', [{ at: '2026-12-02T10:00:00Z', from: 'Testing', to: 'Ready for release' }]],
+]);
+const plans = new Map([['payments', { items: [{ key: 'PC-14554', category: 'Must' }, { key: 'PC-12393', category: 'Could', note: 'під питанням', uncertain: true }] }]]);
+const sprintStart = new Map(cfg.teamOrder.map(t => [t, '2026-12-01T12:43:00Z']));
+const out = buildRows(cfg, { issues, sprintKeys, plans, history, period: 'current', sprintStart });
+
+test('story with gantt children rolls up; no double rows', () => {
+  const story = out.records.find(r => r.key === 'PC-14554');
+  assert.equal(story.section, 'Релиз · Must');
+  assert.equal(story.team, 'payments');
+  assert.deepEqual(story.children.map(c => [c.key, c.bucket]), [['PC-14555', 'current'], ['PC-14556', 'previous'], ['PC-14537', 'previous']]);
+  assert.equal(story.children[0].team, 'T');
+  assert.equal(story.jiraEstimate, 11);
+  assert.equal(story.estimateFromChildren, true);
+  for (const k of ['PC-14555', 'PC-14556', 'PC-14537']) assert.ok(!out.records.some(r => r.key === k), k + ' must not be a row');
+});
+
+test('sections: plan story / tech, ad-hoc separated, plan item outside sprint kept', () => {
+  assert.equal(out.records.find(r => r.key === 'PC-14548').section, 'План · Story');
+  assert.equal(out.records.find(r => r.key === 'PC-14900').section, 'План · Технические задачи');
+  assert.equal(out.adHoc.find(r => r.key === 'PC-14883').team, 'products');
+  const outside = out.records.find(r => r.key === 'PC-12393');
+  assert.equal(outside.inSprint, false);
+  assert.equal(outside.note, 'під питанням');
+  assert.ok(!out.records.some(r => r.key === 'BD-1'), 'other teams ignored');
+  assert.deepEqual(out.unassigned.map(u => u.key), ['PC-14826']);
+  assert.equal(out.records[0].key, 'PC-14554', 'release first');
+});
+
+test('migration of archive edits by Jira key', () => {
+  const snapshot = { generated: 'x', records: out.records, adHoc: out.adHoc, jiraSprints: {} };
+  const oldPatch = {
+    records: { 'next149|team:payments|key:PC-14554': { status: 'Done', section: 'Инициативы' }, 'next149|team:products|key:PC-14548': { status: 'Ready for development' }, 'team:payments|key:PC-1': { status: 'Done' } },
+    children: { 'next149|team:payments|key:PC-14554': { 'child:PC-14556': { jiraEstimate: 5 } } },
+    additions: [{ _manualId: 'manual:a', period: '149', team: 'payments', key: 'PC-14900', name: 'dup' }, { _manualId: 'manual:b', period: '149', team: 'ux', key: '', name: 'manual only', planned: 3 }, { _manualId: 'manual:c', team: 'ux', name: '148 only' }],
+    deleted: ['next149|team:products|key:PC-14883', 'team:ux|key:CB-1'],
+  };
+  const { patch, report } = migrateArchiveEdits(oldPatch, snapshot);
+  assert.deepEqual(patch.records, { 'team:payments|key:PC-14554': { status: 'Done' } });
+  assert.deepEqual(patch.children, { 'team:payments|key:PC-14554': { 'child:PC-14556': { jiraEstimate: 5 } } });
+  assert.equal(report.redundant.length, 1, 'PC-14548 status equals Jira');
+  assert.deepEqual(patch.deleted, ['team:products|key:PC-14883']);
+  assert.equal(report.merged[0].key, 'PC-14900');
+  assert.equal(patch.additions.length, 1);
+  assert.equal(patch.additions[0].jiraEstimate, 3);
+  assert.equal(patch.additions[0].section, 'План · Технические задачи');
+});

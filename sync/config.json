@@ -1,0 +1,41 @@
+{
+  "jiraBaseUrl": "https://alliancedigital.atlassian.net",
+  "atlassianSiteId": "68c2f325-98b5-446a-ab16-457aa4589b18",
+  "firebaseProjectId": "dasboard-report",
+
+  "fields": {
+    "team": "customfield_10400",
+    "sprint": "customfield_10104"
+  },
+
+  "mainBoard": { "id": 20, "sprintPattern": "^All Sprint (\\d+)$" },
+  "webBoard": { "id": 287, "sprintPattern": "^WCB Sprint (\\d+)$" },
+
+  "releaseFromSprint": { "major": 1, "minorOffset": -82, "comment": "All Sprint 149 -> релиз 1.67" },
+
+  "teams": {
+    "products":   { "title": "Team Products",     "jiraTeamId": "078f7bbe-85cc-40c7-b55c-4283df83f577", "goalPattern": "products" },
+    "payments":   { "title": "Team Payments",     "jiraTeamId": "2c9575da-c74a-4d69-bdef-d598588cb7e3", "goalPattern": "payment" },
+    "onboarding": { "title": "Team Onboarding",   "jiraTeamId": "907b70de-6b72-4fbe-936d-bd2e29e7e8d9", "goalPattern": "onboarding" },
+    "ux":         { "title": "Team UX",           "jiraTeamId": "d590d01a-94c1-4c4a-ad3d-599b9abacc6a", "goalPattern": "user-experience" },
+    "credit":     { "title": "Team Credit Cards", "jiraTeamId": "575c25b8-455e-452b-939b-a1167a1c442a", "goalPattern": "credit" },
+    "web":        { "title": "Team WEB",          "jiraTeamId": "f047c02f-3f5f-4cd1-b527-40ccf4885e8e", "goalPattern": null, "board": "web" }
+  },
+
+  "teamOrder": ["products", "payments", "onboarding", "ux", "credit", "web"],
+
+  "doneStatuses": [
+    "Done", "Ready for release", "Ready for testing", "Ready for deploy",
+    "Ready for prod", "Review", "Ready for pre-release"
+  ],
+  "cancelStatuses": ["Refusal", "Cancel", "Cancelled", "Canceled"],
+  "adHocLabels": ["ad-hoc", "adhoc", "ad_hoc"],
+  "storyIssueTypes": ["Story", "Epic"],
+  "hierarchyLinkType": "Hierarchy [Gantt]",
+
+  "manualPlans": {
+    "web": {
+      "149": { "Must": ["WCB-774"] }
+    }
+  }
+}
