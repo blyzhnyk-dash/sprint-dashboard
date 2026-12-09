@@ -43,6 +43,6 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: worker
           secrets: |
-            GITHUB_TOKEN
+            GH_DISPATCH_TOKEN
         env:
-          GITHUB_TOKEN: ${{ secrets.WORKER_GITHUB_TOKEN }}
+          GH_DISPATCH_TOKEN: ${{ secrets.WORKER_GITHUB_TOKEN }}

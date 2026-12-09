@@ -2,7 +2,7 @@
 // It checks that the caller is an invited dashboard user and starts the GitHub Actions sync.
 //
 // Vars (wrangler.toml): FIREBASE_PROJECT_ID, GITHUB_REPO, WORKFLOW_FILE, ALLOWED_ORIGIN
-// Secret: GITHUB_TOKEN (fine-grained PAT, this repository only, "Actions: Read and write")
+// Secret: GH_DISPATCH_TOKEN (fine-grained PAT, this repository only, "Actions: Read and write")
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
 let jwksCache = { at: 0, keys: [] };
@@ -62,7 +62,7 @@ export default {
     const gh = await fetch(`https://api.github.com/repos/${env.GITHUB_REPO}/actions/workflows/${env.WORKFLOW_FILE}/dispatches`, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.GITHUB_TOKEN}`,
+        Authorization: `Bearer ${env.GH_DISPATCH_TOKEN}`,
         Accept: 'application/vnd.github+json',
         'X-GitHub-Api-Version': '2022-11-28',
         'User-Agent': 'sprint-dashboard-worker',
