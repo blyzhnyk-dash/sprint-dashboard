@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Sprint 148 → 149 · Все команды · Только оценка</title>
+<style>
+:root{--bg:#f5f7fa;--ink:#142a40;--sub:#64788e;--line:#e4eaf0;--white:#fff;--navy:#152f49;--accent:#117766;--prior:#176a55;--current:#92d5ae;--remaining:#e2e8ee;--warn:#b87926;--red:#ad5c4e;--chip:#edf2f7;--shadow:0 10px 36px rgba(28,54,79,.04)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}a{color:#2c70ae;text-decoration:none}a:hover{text-decoration:underline}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #86b3df;outline-offset:2px}
+.shell{max-width:1620px;margin:0 auto;display:grid;grid-template-columns:228px minmax(0,1fr);gap:0;min-height:100vh}
+.sidebar{border-right:1px solid #e2eaf1;background:#fff;padding:32px 16px 25px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 10px 23px;border-bottom:1px solid #eef2f6;margin-bottom:25px}.brand-icon{height:34px;width:34px;background:#173d51;border-radius:10px;color:#fff;display:grid;place-items:center;font-size:17px;font-weight:800}.brand-name{font-size:13px;font-weight:830;letter-spacing:-.02em}.brand-sub{font-size:10px;color:#92a2b2;display:block}.menu-title{padding:0 10px 10px;color:#91a0ac;text-transform:uppercase;letter-spacing:.10em;font-size:10px;font-weight:850}
+.nav-item{width:100%;border:1px solid transparent;padding:10px 12px;margin-bottom:4px;text-align:left;display:flex;align-items:center;justify-content:space-between;background:transparent;border-radius:10px;font-size:12px;font-weight:600;color:#61758a;gap:6px}.nav-item:hover{background:#f5f9fb}.nav-item.active{background:#eaf5f2;border-color:#c9e4dc;color:#116e5b;font-weight:780}.nav-count{background:#f0f3f7;padding:2px 8px;border-radius:6px;font-size:10px;color:#8292a2}.nav-item.active .nav-count{background:#d7ebe5;color:#196957}.side-foot{border-top:1px solid #edf1f5;margin-top:25px;padding:18px 10px 0;color:#8a9bab;font-size:11px}
+.main{padding:31px 35px 70px;min-width:0}.eyebrow{color:#6b8996;font-size:10px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;margin-bottom:8px}.header-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}.main h1{font-size:clamp(27px,3vw,38px);line-height:1.11;letter-spacing:-.045em;font-weight:835;margin:0 0 9px}.heading-sub{color:var(--sub);font-size:13px;max-width:850px;margin:0}.stamp{white-space:nowrap;border:1px solid #d9e5eb;background:#fff;padding:9px 12px;border-radius:9px;font-size:11px;font-weight:720;color:#527184}.stamp:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:7px;background:#298f72;vertical-align:1px}
+.deck{display:flex;gap:5px;border-bottom:1px solid #dce5ec;margin-top:24px}.deck button{border:0;background:transparent;padding:12px 15px 13px;color:#77899c;font-weight:720;position:relative}.deck button.active{color:#176858}.deck button.active:after{content:"";height:3px;background:#12836e;position:absolute;left:0;right:0;bottom:-1px;border-radius:3px 3px 0 0}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:26px 0 14px;gap:16px}.section-title h2{font-size:20px;letter-spacing:-.035em;margin:0;font-weight:790}.section-title p{font-size:11px;color:#8a9bad;margin:4px 0 0}.badge{display:inline-flex;align-items:center;border-radius:7px;padding:5px 9px;font-size:10px;font-weight:790;background:#eef2f6;color:#64788c;border:1px solid #e2e8ee}.badge.draft{background:#fff8e9;color:#9b6c2d;border-color:#f3e5c5}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 16px;box-shadow:var(--shadow);min-height:88px}.stat small{color:#8292a3;font-size:11px;display:block;margin-bottom:6px}.stat strong{font-size:25px;letter-spacing:-.055em;font-weight:820;line-height:1.1;display:block;font-variant-numeric:tabular-nums}.stat .unit{font-size:11px;font-weight:600;color:#8a9aaa;margin-left:5px;letter-spacing:0}
+.panel{border:1px solid var(--line);border-radius:13px;background:#fff;box-shadow:var(--shadow);margin-top:15px;overflow:hidden}.info{padding:13px 16px;background:#f9fbfc;border:1px solid #e6edf2;color:#657d90;border-radius:11px;font-size:11px;margin-top:14px}.legend{display:flex;gap:18px;align-items:center;flex-wrap:wrap;color:#62778a;font-size:11px;margin:19px 3px 14px}.legend>span{display:inline-flex;gap:7px;align-items:center}.sq{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--remaining);flex:none}.sq.prior{background:var(--prior)}.sq.current{background:var(--current)}.sq.unknown{background:var(--current)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0 12px}.toolbar-main,.toolbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.search{padding:10px 12px;border:1px solid #dce5ee;border-radius:9px;min-width:260px;width:min(350px,45vw);background:#fff;color:#2d425a}.select{border:1px solid #dce5ee;border-radius:9px;padding:10px 11px;background:#fff;color:#536982;max-width:225px}.btn{padding:9px 12px;border:1px solid #dce5ec;border-radius:9px;background:#fff;color:#516780;font-weight:700;font-size:11px}.btn:hover{background:#f3f8fb}.count-hint{color:#9aa8b5;font-size:11px}
+.table-scroll{overflow-x:auto}.tbl{border-collapse:collapse;width:100%;table-layout:fixed;min-width:875px}.tbl col.n{width:40%}.tbl col.s{width:17%}.tbl col.p{width:15%}.tbl col.h{width:10%}.tbl col.d{width:10%}.tbl col.flag{width:8%}thead th{background:#f8fafc;border-bottom:1px solid #e5ebf1;color:#8897a8;padding:13px 12px;font-size:10px;text-transform:uppercase;letter-spacing:.07em;text-align:left;white-space:nowrap}thead th.num,td.num{text-align:right}.section-row td{background:#fafbfd;color:#8495a4;text-transform:uppercase;letter-spacing:.08em;font-size:10px;font-weight:840;padding:13px 14px 8px;border-bottom:1px solid #eef1f3}.task-row td{padding:14px 12px;vertical-align:middle;border-bottom:1px solid #edf1f4}.task-row:hover{background:#fcfefd}.task-row.fuzzy{background:#fffdfa}.title-layout{display:flex;align-items:flex-start;gap:9px}.expand{width:23px;height:23px;border:1px solid #dce4eb;background:#fff;flex:0 0 23px;border-radius:7px;font-size:16px;line-height:1;color:#527685}.expand:hover{background:#ecf6f3}.expand.blank{border-color:transparent;background:transparent;cursor:default;color:#9fb1bf}.titletext{min-width:0;flex:1}.titletext .name{font-weight:680;font-size:12px;color:#2a4259;line-height:1.45;overflow-wrap:anywhere}.meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-top:5px;font-size:10px;color:#95a3ae}.jira{font-size:10px;font-weight:780;white-space:nowrap;color:#3076b0}.pill{display:inline-block;border-radius:7px;padding:4px 7px;font-size:10px;font-weight:750;white-space:nowrap;background:#f1f4f8;color:#617487}.pill.done{background:#e4f4ec;color:#20704f}.pill.active{background:#eaf1fb;color:#4b72b3}.pill.hold{background:#fff3e2;color:#a47324}.pill.cancel{background:#fceeea;color:#b05b51}.pill.missing{background:#fff3e9;color:#a36a2b}.track{height:8px;background:var(--remaining);border-radius:8px;overflow:hidden;display:flex;min-width:36px;flex:1}.seg{height:100%;flex:none}.seg.previous{background:var(--prior)}.seg.current{background:var(--current)}.seg.remaining{background:var(--remaining)}.seg.undated_done{background:var(--current)}.progress-row{display:flex;align-items:center;gap:10px}.pct{font-weight:800;color:#365266;min-width:38px;text-align:right;font-variant-numeric:tabular-nums}.pct.na{color:#93a1ad}.hours{white-space:nowrap;font-weight:735;font-variant-numeric:tabular-nums;color:#38536a}.hours.not{font-weight:500;color:#a7b1bc}.hours .h{font-weight:500;color:#99a6b3;font-size:10px;margin-left:2px}.warnpill{border:1px solid #fae7c6;border-radius:6px;padding:2px 5px;color:#9b7829;background:#fff9ed;font-size:10px;font-weight:650;white-space:nowrap}
+.detailrow td{padding:0;background:#fbfcfd;border-bottom:1px solid #e6edf0}.details{border-left:3px solid #b2dacd;margin:0 0 0 31px;padding:14px 20px 20px}.detail-h{font-size:11px;color:#698095;margin:0 0 10px;font-weight:700}.detail-h small{font-weight:500;color:#8da0b0}.childtable{border:1px solid #e3eaf0;border-radius:9px;overflow:hidden}.child{display:grid;grid-template-columns:minmax(160px,1fr) 136px 92px 108px;gap:12px;align-items:center;background:#fff;padding:10px 13px;border-bottom:1px solid #edf0f4}.child:last-child{border-bottom:none}.child .title{font-weight:600;overflow-wrap:anywhere}.child small{display:block;color:#98a6b4;margin-top:3px;font-size:10px}.child .number{justify-self:end;white-space:nowrap;font-weight:650;color:#607287}.child .done-number{justify-self:end;white-space:nowrap;font-weight:750;color:#237b5b}.done-hour{color:#197650;font-weight:800}.done-hour.provisional{color:#4b9a78;border-bottom:1px dashed #7eb99a;cursor:help}.done-hour.zero{color:#91a2af;font-weight:600}.done-hour.missing{color:#a7b2be;font-weight:500}.done-caption{font-size:10px;color:#738ca0;margin-top:3px}.childtable .child-head{display:grid;grid-template-columns:minmax(160px,1fr) 136px 92px 108px;gap:12px;padding:9px 13px;background:#f6f9fb;color:#879baa;font-size:9px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}.childtable .child-head span:nth-child(n+3){text-align:right}.child.prior{background:#f7fbf9}.note{font-size:11px;color:#8296a5;margin-top:9px}.smallstate{color:#8c9ba9;font-size:10px}.planempty{padding:34px 32px 43px;text-align:center}.planempty .icon{display:inline-grid;place-items:center;height:55px;width:55px;border-radius:15px;background:#edf6f3;color:#308b72;font-size:24px;margin-bottom:14px}.planempty h3{font-size:17px;margin:0 0 8px}.planempty p{max-width:630px;margin:0 auto;color:#71869b;line-height:1.6}.adhead{background:#fff9ef;border-top:1px solid #f1dfba;border-bottom:1px solid #f4e8ca;padding:12px 15px;font-size:11px;font-weight:820;color:#956926;letter-spacing:.01em}.adrow td{background:#fffcf7}.adrow:hover td{background:#fff9ed}.empty{padding:35px;text-align:center;color:#8398aa}.footer{padding:14px 17px;background:#fcfdfd;border-top:1px solid #edf1f4;display:flex;flex-wrap:wrap;justify-content:space-between;gap:9px;font-size:10px;color:#91a0ac}.footer a{font-weight:700}
+@media(max-width:1120px){.shell{grid-template-columns:180px minmax(0,1fr)}.sidebar{padding:25px 10px}.main{padding:24px 18px 55px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:740px){.shell{display:block}.sidebar{position:relative;height:auto;padding:13px 12px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding-bottom:12px;margin-bottom:11px}.menu-title,.side-foot{display:none}.nav{display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}.nav-item{flex:0 0 auto;width:auto;white-space:nowrap}.main{padding:22px 12px 50px}.header-top{display:block}.stamp{display:inline-block;margin-top:12px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.toolbar{align-items:stretch}.toolbar-main{width:100%}.search{width:100%;min-width:0;flex:1}.section-title{align-items:start}.child{grid-template-columns:minmax(130px,1fr) 95px 65px 80px;gap:5px 8px}.childtable .child-head{grid-template-columns:minmax(130px,1fr) 95px 65px 80px;gap:5px 8px}}
+@media print{.shell{display:block}.sidebar,.toolbar,.deck,.expand,.btn,.stamp{display:none!important}.main{padding:0}.stats{grid-template-columns:repeat(4,1fr)}.tbl{min-width:0}.detailrow{display:none!important}body{background:#fff}}
+
+/* Editable report interface */
+.editing{background:#e7f3ee!important;border-color:#87c7b0!important;color:#176c50!important}
+.editbar{padding:12px 15px;border:1px solid #cfe2d9;background:#f8fcfa;border-radius:11px;margin:12px 0 0;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.editbar .left{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.editbar .right{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.editbar .btn.primary{background:#116c59;color:#fff;border-color:#116c59}.editbar .btn.primary:hover{background:#08523f}
+#editStatus{font-size:11px;color:#738b88}#editStatus.unsaved{font-weight:750;color:#93651e}
+.row-edit,.mini-edit{color:#236e5c;background:#ecf7f2;border:1px solid #c7e0d5;border-radius:7px;cursor:pointer;font-size:16px;line-height:1;padding:6px 8px;flex:none}.row-edit:hover,.mini-edit:hover{background:#cfeddf}.mini-edit{margin-left:8px;font-size:13px;padding:4px 6px}
+.editchip{display:inline-block;border-radius:5px;padding:2px 5px;font-size:9px;line-height:1.3;font-weight:780;color:#176955;background:#e0f3eb;border:1px solid #bddfd1;vertical-align:middle}.overridelabel{font-size:9px;color:#2b886a;display:block;margin-top:4px}.child-actions{padding:12px 1px 0}.add-child-link{font-size:10px;border:0;background:transparent;color:#207661;font-weight:700;padding:1px 4px;cursor:pointer}.add-child-link:hover{text-decoration:underline}.edit-help{padding:10px 13px;margin-top:12px;border-radius:9px;color:#496b62;background:#eef8f3;font-size:11px;border:1px solid #d2e6db}
+.report-dialog{border:0;border-radius:15px;padding:0;width:min(660px,calc(100vw - 30px));max-height:calc(100vh - 34px);box-shadow:0 30px 70px #19364a46;overflow:auto;color:var(--ink)}.report-dialog::backdrop{background:rgba(13,34,49,.5)}.dialog-header{padding:21px 25px 14px;border-bottom:1px solid #e5eaf0;background:#fafcfb}.dialog-header h3{font-size:20px;letter-spacing:-.03em;margin:0 0 6px}.dialog-header p{font-size:11px;color:#7890a1;margin:0}.dialog-body{padding:20px 25px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 13px}.edit-field{display:flex;flex-direction:column;gap:5px;min-width:0}.edit-field span{font-weight:760;font-size:11px;color:#42596b}.edit-field input,.edit-field select,.edit-field textarea{width:100%;color:#284459;padding:10px 11px;font:inherit;border:1px solid #d6e2eb;border-radius:8px;background:#fff}.edit-field textarea{resize:vertical}.edit-field small{font-size:10px;color:#98a7b5;line-height:1.4}.edit-field:has(textarea),.edit-field:has(#edName),.edit-field:has(#edKey){grid-column:1/-1}
+.dialog-footer{border-top:1px solid #e4ebef;padding:14px 25px;display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}.dialog-footer .btn{padding:10px 13px}.btn.danger{color:#ad5c4e;border-color:#ecc9c3}.btn.danger:hover{background:#fff4f0}.toast{position:fixed;z-index:2000;bottom:20px;right:20px;max-width:440px;padding:13px 17px;background:#183c36;color:#fff;border-radius:11px;box-shadow:0 12px 35px #17372d35;font-size:12px}.toast[hidden]{display:none}.history-entry{border-bottom:1px solid #e9edf1;padding:10px 0}.history-entry strong{font-size:12px;color:#38556b}.history-entry span{float:right;color:#9cacb6;font-size:10px}.history-entry p{color:#677b8b;font-size:11px;margin:6px 0 0;overflow-wrap:anywhere}
+@media (max-width:740px){.editbar{align-items:stretch}.editbar .left,.editbar .right{width:100%}.form-grid{grid-template-columns:1fr}.dialog-header,.dialog-body,.dialog-footer{padding-left:16px;padding-right:16px}}
+@media print{.editbar,.row-edit,.mini-edit,.report-dialog,.toast,.child-actions,.edit-help{display:none!important}}
+
+/* Sprint 149 Products plan */
+.nextstats{margin-top:9px}.nextstats .stat{min-height:79px}.nexttbl .task-row td{padding-top:13px;padding-bottom:13px}.nexttbl .titletext .name{font-size:12px}.nexttbl .detailrow td{padding:0}.nexttbl .meta span{white-space:normal}.next-info-chip{display:inline-block;font-size:10px;background:#eff5f9;border:1px solid #dbe8f1;color:#51758c;padding:3px 6px;border-radius:6px;font-weight:720}.next-carry{display:inline-block;font-size:10px;background:#eaf5ee;color:#186e56;border:1px solid #cfe5d5;padding:3px 6px;border-radius:6px;font-weight:790}.next-faint{font-size:10px;color:#8a9aaa}.next-missing{color:#a67936;font-size:10px}.nexttbl .warnpill{display:inline-block;margin:2px 0}.nexttbl .title-layout{align-items:center}#nextInfo{line-height:1.65}#nextBody .toolbar{margin-top:17px}
+
+/* Minimal reporting mode: content rows + controls + three solid colors. */
+.eyebrow,.heading-sub,.side-foot,.edit-help,.stats,.info,.section-title .badge,.next-faint,
+.warnpill,.smallstate,.overridelabel,.next-carry,.note,.footer span:last-child,.detail-h small{display:none!important}
+.seg.undated_done,.sq.unknown{background:var(--current)!important;background-image:none!important}
+.sq.unknown{display:none!important}
+.legend{margin:12px 3px 11px;gap:22px;font-size:12px;color:#4d6574}
+.legend .sq{width:13px;height:13px}
+.main{padding-top:23px}.header-top{margin-bottom:18px}
+.header-top h1{font-size:27px;letter-spacing:-.03em}
+.section-title{margin-top:16px;margin-bottom:6px}
+.section-title h2{margin:0}.section-title p{margin:3px 0 0}
+.panel{margin-top:5px}.toolbar{margin:10px 0 8px}
+.editbar{margin-bottom:8px}.footer{padding-top:8px;padding-bottom:8px}
+.note{display:none!important}
+.pill.active,.pill.hold,.pill.cancel,.pill.missing{background:#f1f4f8;color:#617487}
+.done-hour.provisional{border-bottom:0;cursor:help}
+
+/* Reordering stays within a team, section and report view. */
+.reorder-controls{display:inline-flex;align-items:center;gap:3px;flex:none;margin-right:3px}
+.drag-handle{font-size:18px;line-height:21px;cursor:grab;color:#6b8594;padding:2px 3px;border-radius:5px;user-select:none}
+.drag-handle:active{cursor:grabbing}.drag-handle:hover{background:#e7f5ee;color:#14745e}
+.reorder-arrow{border:1px solid #d7e6dc;background:#f3faf6;color:#427b68;border-radius:5px;min-width:23px;min-height:23px;font-size:13px;padding:1px 3px;cursor:pointer}
+.reorder-arrow:hover{background:#daeee3}.task-row.drag-over td{background:#e5f5eb!important;box-shadow:inset 0 3px 0 #1c896d}
+.child.drag-over{background:#e6f7ef!important;box-shadow:inset 0 3px 0 #1c896d}
+.child .reorder-controls{margin-right:7px}.title-layout{align-items:center}
+@media print{.reorder-controls{display:none!important}}
+
+#authGate{background:#f5f7fa;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}
+.auth-card{background:#fff;width:min(500px,100%);border:1px solid #dde8e5;border-radius:18px;box-shadow:0 20px 65px #163b3920;padding:28px}
+.auth-card h1{font-size:22px;letter-spacing:-.03em;margin:0 0 10px}.auth-card p{color:#667b88;font-size:13px}
+.auth-card button{padding:11px 15px;border:0;border-radius:9px;color:#fff;background:#126f5b;font-weight:750;margin:8px 0}
+.auth-card button:hover{background:#075846}.auth-card input{width:100%;padding:10px;margin:8px 0;border:1px solid #cddbd8;border-radius:8px}
+#authEmail{font-weight:650;color:#234d48}#authMessage{white-space:pre-line}
+#reportApp[hidden],#authGate[hidden],#seedPanel[hidden],#signOut[hidden],#signIn[hidden]{display:none!important}
+#cloudBar{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:5px 4px 12px;color:#657a8c;font-size:11px}
+#cloudBar button{border:1px solid #d8e4e8;background:#fff;border-radius:7px;color:#4f6b80;padding:5px 8px}
+</style>
+</head>
+<body>
+<section id="authGate"><div class="auth-card"><h1>Sprint Dashboard</h1><p>Доступ только для приглашённых сотрудников через корпоративный Google-аккаунт.</p><div id="authEmail"></div><p id="authMessage">Войдите, чтобы открыть отчёт.</p><button type="button" id="signIn">Войти через Google</button><button type="button" id="signOut" hidden>Выйти</button><div id="seedPanel" hidden><h2>Первичная загрузка отчёта</h2><p>Выберите файл <b>report_seed_PRIVATE.json</b> из пакета. Не публикуйте его в Hosting.</p><input type="file" id="seedFile" accept=".json,application/json"/><button type="button" id="seedUpload">Загрузить в защищённый Firestore</button></div></div></section>
+<div class="shell" id="reportApp" hidden><div style="display:none" id="temporaryContentPlaceholder"></div>
+<aside class="sidebar"><div class="brand"><div class="brand-icon">↗</div><div class="brand-name">Sprint Overview<span class="brand-sub">Portfolio reporting</span></div></div><div class="menu-title">Команды</div><nav class="nav" id="teamsNav" aria-label="Команды"></nav><div class="side-foot">SPRINT REPORT · 30 ноября 2026<br>Team Products Sprint 149: 30 ноября 2026<br>Сохранённый Jira snapshot<br>Изменения в Jira не переписывают этот файл.</div></aside>
+<main class="main"><div id="cloudBar"><span id="cloudSignedUser"></span><span id="cloudSaveStatus">Firestore</span><button id="cloudLogout" type="button">Выйти</button></div>
+<div class="eyebrow">OPERATING REVIEW / SPRINT REPORT</div>
+<div class="header-top"><div><h1>Sprint 148 <span style="color:#a2b0bc;font-weight:350">→</span> 149</h1><p class="heading-sub">Единый отчёт по командам: согласованный план, статусы Jira, готовность по задачам и отдельно внеплановая работа. История Sprint 148 зафиксирована в файле.</p></div><div class="stamp">Jira snapshot · 30.11.2026</div></div>
+<div class="deck"><button class="active" data-view="results" type="button">Результаты Sprint 148</button><button data-view="next" type="button">План Sprint 149</button></div>
+<div class="editbar"><div class="left"><button class="btn primary" id="editToggle" type="button">✎ Редактировать</button><button class="btn" id="addTask" type="button" hidden>+ Добавить задачу</button><span id="editStatus">Исходный снимок без изменений</span></div><div class="right"><button class="btn" id="downloadHtml" type="button" title="Сохранить HTML, который можно открыть офлайн">↓ HTML с правками</button><button class="btn" id="exportEdits" type="button" title="Отдельный JSON, который можно импортировать в следующую сборку">↓ Правки JSON</button><button class="btn" id="importEdits" type="button">↑ Загрузить правки</button><button class="btn" id="showHistory" type="button">История</button><button class="btn danger" id="resetAll" type="button" hidden>Сбросить</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div><div class="edit-help">Правки влияют только на отчёт, а не на Jira. Чтобы перенести их на другой компьютер или сохранить независимо от браузера, скачайте <b>«HTML с правками»</b>. Файл <b>«Правки JSON»</b> подходит для повторной загрузки в обновлённую версию дашборда.</div><div id="resultsView"><div class="section-title"><div><h2 id="teamTitle">Team Products</h2><p id="sprintCaption">All Sprint 148 · срез по присланному плану</p></div><span class="badge draft">● Draft snapshot</span></div>
+<div class="stats"><div class="stat"><small>Плановые позиции</small><strong id="statCount">—</strong></div><div class="stat"><small>Оценка, часы</small><strong id="statEstimate">—</strong></div><div class="stat"><small>Завершено по статусу</small><strong id="statDone">—</strong></div><div class="stat"><small>Внеплановые задачи</small><strong id="statAdhoc">—</strong></div></div>
+<div class="info" id="reportInfo">Оценка — Jira Original Estimate. «Готово» — оценочный объём завершённой работы в текущем спринте, без повторного учёта предыдущих периодов.</div>
+<div class="toolbar"><div class="toolbar-main"><input class="search" id="search" type="search" placeholder="Поиск по названию, Jira ID, дочерней задаче…"><select class="select" id="statusFilter"><option value="all">Все статусы</option><option value="done">Выполнено</option><option value="open">В работе</option><option value="missing">Нужна сверка</option></select></div><div class="toolbar-actions"><button class="btn" id="allExpand" type="button">Раскрыть все</button><button class="btn" id="exportCsv" type="button">Экспорт CSV</button><button class="btn" id="exportJson" type="button">JSON</button></div></div>
+<div class="info" style="margin-top:13px">По согласованной логике <strong>Done, Ready for release, Ready for testing и Ready for deploy</strong> считаются выполненными. Колонка «Готово» рассчитывается по оценкам; завершённое до спринта исключается. Если дата перехода не проверена, показываем предварительное значение со знаком ≈.</div>
+<div class="legend"><span><i class="sq prior"></i>Завершено до спринта</span><span><i class="sq current"></i>Завершено в спринте</span><span><i class="sq"></i>Осталось</span></div>
+<div class="panel"><div class="table-scroll"><table class="tbl"><colgroup><col class="n"><col class="s"><col class="p"><col class="h"><col class="d"><col class="flag"></colgroup><thead><tr><th>Инициатива / задача</th><th>Статус отчёта</th><th>Готовность</th><th class="num">Оценка</th><th class="num" title="Оценочный объём работы, выполненной в границах спринта">Готово</th><th>Примеч.</th></tr></thead><tbody id="taskRows"></tbody></table></div><div class="footer"><span id="tableCaption"></span><span>«Готово» — оценка завершённой работы в этом спринте. ≈ — дата завершения не подтверждена или объём распределён по числу дочерних задач.</span></div></div>
+</div>
+<div id="nextView" hidden>
+  <div class="section-title"><div><h2 id="nextTeamTitle">План Sprint 149</h2><p id="nextSprint">All Sprint 149</p></div><span class="badge draft" id="nextBadge">DRAFT · Jira</span></div>
+  <div id="nextBody">
+    <div id="nextStats" class="stats nextstats"></div>
+    <div class="info" id="nextInfo">Состав спринта определён в Jira. Сторики сведены к верхнему уровню, дочерние задачи скрыты в раскрывающемся списке.</div>
+    <div class="toolbar"><div class="toolbar-main"><input class="search" id="nextSearch" placeholder="Поиск по задачам Sprint 149" aria-label="Поиск в Sprint 149"><select class="select" id="nextStatusFilter" aria-label="Статус задач Sprint 149"><option value="all">Все задачи</option><option value="done">Выполнено</option><option value="open">В работе</option></select></div><div class="toolbar-actions"><span class="count-hint" id="nextSearchHint"></span><button class="btn" id="nextExpandAll" type="button">Раскрыть все</button><button class="btn" id="nextCsv" type="button">CSV</button><button class="btn" id="nextJson" type="button">JSON</button></div></div>
+    <div class="legend"><span><i class="sq prior"></i>Готово до Sprint 149</span><span><i class="sq current"></i>Готово в Sprint 149</span><span><i class="sq"></i>Осталось</span></div>
+    <div class="panel"><div class="table-scroll"><table class="tbl nexttbl"><colgroup><col class="n"><col class="s"><col class="p"><col class="h"><col class="d"><col class="flag"></colgroup><thead><tr><th>Story / задача</th><th>Статус Jira</th><th>Готовность</th><th class="num">Оценка</th><th class="num" title="Оценочный объём работы, выполненной в границах спринта">Готово</th><th>Примеч.</th></tr></thead><tbody id="nextPlanRows"></tbody></table></div><div class="footer"><span id="nextCaption"></span><span>«Готово» не учитывает выполненное до спринта; ≈ — предварительное значение. Story не дублируются с дочерними задачами.</span></div></div>
+  </div>
+  <div id="nextEmpty" class="panel" hidden><div class="planempty"><div class="icon">⌁</div><h3>План следующего WEB-спринта не найден в Jira</h3><p>Для Team WEB не найдено будущего спринта с подтверждённым составом задач.</p></div></div>
+</div>
+</main></div>
+<dialog id="editorDialog" class="report-dialog" aria-labelledby="editorTitle"><div class="dialog-header"><h3 id="editorTitle">Редактирование</h3><p id="editorSubtitle"></p></div><form id="editorForm"><div class="dialog-body" id="editorFields"></div><div class="dialog-footer"><div><button class="btn danger" id="editorDelete" type="button">Убрать из отчёта</button><button class="btn" id="editorReset" type="button">Вернуть исходные</button></div><div><button class="btn" id="editorCancel" type="button">Отмена</button><button class="btn primary editing" type="submit">Применить</button></div></div></form></dialog>
+<dialog id="historyDialog" class="report-dialog" aria-labelledby="historyTitle"><div class="dialog-header"><h3 id="historyTitle">История ручных изменений</h3><p>Хранится в файле правок и скачиваемой HTML-версии.</p></div><div class="dialog-body" id="historyRows"></div><div class="dialog-footer"><div></div><button class="btn" id="historyClose" type="button">Закрыть</button></div></dialog><div class="toast" id="toast" role="status" hidden></div>
+<script type="application/json" id="embedded-edits"></script>
+
+<script>
+window.initSprintDashboard = (incomingBase, cloudSync = null) => {
+const BASE=incomingBase;
+const TEAMS=['products','payments','onboarding','ux','credit','web'];
+const DONE=new Set(BASE.rules.completed);
+const CANCEL=new Set(['Refusal','Cancel','Cancelled','Canceled']);
+const $=s=>document.querySelector(s);
+const escape=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const clone=v=>JSON.parse(JSON.stringify(v));
+const nf=new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2});
+const reportEstimate=r=>r.period==='149'||r._category==='nextPlan'||r._category==='nextPlanAdHoc'?r.planned:r.jiraEstimate;
+const hrs=x=>x==null||!Number.isFinite(Number(x))?'<span class="hours not">—</span>':'<span class="hours">'+nf.format(Number(x))+'<span class="h">ч</span></span>';
+
+const toHours=v=>v==null||v===''||!Number.isFinite(Number(v))?null:Math.max(0,Number(v));
+const isCompletion=c=>DONE.has(c.status)&&!CANCEL.has(c.status);
+// Estimate allocation. For an estimated Story, count child completion as equal shares,
+// matching the agreed progress-by-child-count rule; do not double-count child estimates.
+// If the Sprint 149 Story has no own estimate, sum only estimated child work in Sprint 149.
+function doneEstimate(r){
+ const estimate=toHours(reportEstimate(r));
+ const is149=r.period==='149'||r._category==='nextPlan'||r._category==='nextPlanAdHoc';
+ const children=(r.children||[]).filter(c=>!CANCEL.has(c.status)&&(!is149||c.in149!==false));
+ const inCurrent=children.filter(c=>isCompletion(c)&&c.bucket==='current');
+ const undated=children.filter(c=>isCompletion(c)&&c.bucket==='undated_done');
+ const childSource=is149&&r.kind==='story'&&(!r.directSprint149||!(toHours(r.jiraEstimate)>0))&&
+     !Object.prototype.hasOwnProperty.call(patch.records[r._uid]||{},'planned');
+ const base={confirmed:0,unverified:0,approx:false,missing:false,mode:'task'};
+ if(children.length && (r.kind==='story'||r.kind==='group')){
+   const childHours=c=>toHours(c.jiraEstimate)??toHours(c.planned);
+   if(childSource||estimate==null){
+     const known=children.filter(c=>childHours(c)!=null);
+     if(!known.length)return {...base,missing:true,mode:'children'};
+     const sum=a=>a.reduce((n,c)=>n+(childHours(c)||0),0);
+     return {...base,confirmed:sum(inCurrent),unverified:sum(undated),
+       approx:children.some(c=>childHours(c)==null && isCompletion(c) && c.bucket!=='previous'),
+       mode:'children'};
+   }
+   return {...base,confirmed:estimate*(inCurrent.length/children.length),
+     unverified:estimate*(undated.length/children.length),
+     approx:inCurrent.length+undated.length>0,mode:'proportional'};
+ }
+ if(estimate==null)return {...base,missing:true};
+ if(!isCompletion(r))return base;
+ const bucket=r.reportBucket||'undated_done';
+ if(bucket==='previous')return base;
+ if(bucket==='current')return {...base,confirmed:estimate};
+ if(bucket==='undated_done')return {...base,unverified:estimate};
+ return base;
+}
+function doneCell(r){
+ const d=doneEstimate(r),sum=d.confirmed+d.unverified;
+ if(d.missing)return '<span class="done-hour missing" title="Нет достаточной оценки в данных Jira или в ручных правках">—</span>';
+ const provisional=d.unverified>0||d.approx;
+ let tip=provisional?
+  'Предварительное значение. Подтверждено в спринте: '+nf.format(d.confirmed)+' ч; выполнено без проверенной даты: '+nf.format(d.unverified)+' ч. '+(d.mode==='proportional'?'Оценка Story распределена пропорционально числу завершённых дочерних задач.':''):
+  'Подтверждено как выполненное в текущем спринте. Завершённое раньше не включено.';
+ if(!sum)tip='Нет подтверждённого выполнения в текущем спринте. Ранее завершённая работа не учитывается.';
+ return '<span class="done-hour '+(provisional&&sum?'provisional':sum?'':'zero')+'" title="'+escape(tip)+'">'+''+nf.format(sum)+'<span class="h"> ч</span></span>';
+}
+function childDoneCell(c){
+ const est=toHours(c.jiraEstimate)??toHours(c.planned);
+ if(est==null)return '<span class="done-hour missing">—</span>';
+ if(!isCompletion(c)||c.bucket==='previous'||c.bucket==='excluded'||c.bucket==='remaining')return '<span class="done-hour zero">0 ч</span>';
+ const unknown=c.bucket!=='current';
+ return '<span class="done-hour '+(unknown?'provisional':'')+'" title="'+(unknown?'Дата завершения не подтверждена':'Завершено в текущем спринте')+'">'+''+nf.format(est)+' ч</span>';
+}
+
+const link=k=>k?'<a class="jira" href="https://alliancedigital.atlassian.net/browse/'+encodeURIComponent(k)+'" target="_blank" rel="noopener">'+escape(k)+'</a>':'';
+const cls=s=>DONE.has(s)?'done':CANCEL.has(s)?'cancel':/hold/i.test(s)?'hold':s==='Не сопоставлено'?'missing':'active';
+const pill=s=>'<span class="pill '+cls(s)+'">'+escape(s)+'</span>';
+const uid=r=>r._manualId||((r.period==='149'?'next149|':'')+'team:'+r.team+'|'+(r.key?'key:'+r.key:'title:'+r.section+'|'+r.name));
+const childUid=c=>c._manualId||('child:'+(c.key||c.name));
+const emptyPatch=()=>({format:'all-teams-sprint-report-edits',version:1,baseGenerated:BASE.generated,savedAt:null,records:{},children:{},additions:[],extraChildren:{},removedChildren:{},deleted:[],orders:{},history:[]});
+let patch=emptyPatch(),hasEmbeddedEdits=false;
+try {const raw=cloudSync?null:document.getElementById('embedded-edits')?.textContent?.trim();if(raw){const obj=JSON.parse(raw);if(validPatch(obj)){patch=normalizePatch(obj);hasEmbeddedEdits=true;}}}catch(e){console.warn('Embedded edits are invalid',e)}
+if(cloudSync?.initialPatch&&validPatch(cloudSync.initialPatch)){patch=normalizePatch(cloudSync.initialPatch);hasEmbeddedEdits=true;}
+const storeKey='all-teams-sprint-report-2026-11-30-edits-v2';
+try{const st=!cloudSync&&!hasEmbeddedEdits&&localStorage.getItem(storeKey);if(st){const obj=JSON.parse(st);if(validPatch(obj)&&(!patch.savedAt||(obj.savedAt||'')>patch.savedAt))patch=normalizePatch(obj);}}catch(e){console.info('Локальное автосохранение недоступно:',e.message)}
+function validPatch(o){return !!(o&&o.format==='all-teams-sprint-report-edits'&&o.version===1&&typeof o.records==='object'&&Array.isArray(o.additions))}
+function normalizePatch(o){return {...emptyPatch(),...o,records:o.records||{},children:o.children||{},additions:o.additions||[],extraChildren:o.extraChildren||{},removedChildren:o.removedChildren||{},deleted:o.deleted||[],orders:o.orders||{},history:o.history||[]}}
+let selected='products',view='results',expanded=new Set(),search='',filter='all',editMode=false,working;
+function doneBucket(status,desired){if(CANCEL.has(status))return'excluded';if(!DONE.has(status))return'remaining';return ['previous','current','undated_done'].includes(desired)?desired:'undated_done'}
+function progressFor(row){
+ row.isDone=DONE.has(row.status);
+ const active=(row.children||[]).filter(c=>!CANCEL.has(c.status));
+ const initialPeriod=row.periodCounts?{...row.periodCounts}:null;
+ if(active.length){const pc={previous:0,current:0,remaining:0,undated_done:0};for(const c of row.children){c.bucket=doneBucket(c.status,c.bucket);if(!CANCEL.has(c.status))pc[c.bucket]=(pc[c.bucket]||0)+1}row.periodCounts=pc;row.childTotal=active.length;row.childDone=active.filter(c=>DONE.has(c.status)).length;row.progress=Math.round(row.childDone/active.length*100);}
+ else {for(const c of row.children||[])c.bucket=doneBucket(c.status,c.bucket);row.childTotal=0;row.childDone=0;row.periodCounts={previous:0,current:0,remaining:0,undated_done:0};row.progress=row.confidence==='needs-match'?null:row.isDone?100:0;}
+ row.reportBucket=doneBucket(row.status,row.reportBucket||(initialPeriod?.previous?'previous':initialPeriod?.current?'current':initialPeriod?.undated_done?'undated_done':'undated_done'));
+ if(row.period==='149'&&row.kind==='story'&&(!row.directSprint149||!(row.jiraEstimate>0))&&!Object.prototype.hasOwnProperty.call(patch.records[row._uid]||{},'planned')){
+  const estimated=(row.children||[]).filter(c=>c.in149!==false).map(c=>c.jiraEstimate).filter(v=>v!=null&&Number(v)>0);
+  row.planned=estimated.length?estimated.reduce((n,v)=>n+Number(v),0):null;
+ }
+ return row;
+}
+function materialize(){
+ const rows=[],adhocs=[],nextRows=[];
+ const allBase=[...BASE.records.map(r=>({r,cat:'records'})),...BASE.adHoc.map(r=>({r,cat:'adHoc'})),...(BASE.nextPlan||[]).map(r=>({r,cat:'nextPlan'}))];
+ for(const {r:orig,cat} of allBase){const id=uid(orig);if(patch.deleted.includes(id))continue;const mod=patch.records[id]||{};const row={...clone(orig),...clone(mod),_uid:id,_baseCategory:cat,_modified:Object.keys(mod).length>0,_isAdded:false};
+ const cp=patch.children[id]||{},removed=patch.removedChildren[id]||[];
+ row.children=(orig.children||[]).filter(c=>!removed.includes(childUid(c))).map(c=>{let ci=childUid(c), cm=cp[ci]||{};return {...clone(c),...clone(cm),_uid:ci,_modified:Object.keys(cm).length>0,_isAdded:false};});
+ row.children.push(...(patch.extraChildren[id]||[]).map(c=>({...clone(c),_uid:childUid(c),_modified:true,_isAdded:true})));
+ row._category=mod.category||cat;
+ row.children=orderGroup(row.children,patch.orders[childGroupKey(id)]);
+ progressFor(row);(row._category==='nextPlan'||row._category==='nextPlanAdHoc'?nextRows:row._category==='adHoc'?adhocs:rows).push(row);
+ }
+ for(const orig of patch.additions){if(patch.deleted.includes(uid(orig)))continue;const id=uid(orig),mod=patch.records[id]||{};const row={...clone(orig),...clone(mod),_uid:id,_isAdded:true,_modified:true,_category:mod.category||orig.category||'records'};row.children=[...(orig.children||[]),...(patch.extraChildren[id]||[])].map(c=>({...clone(c),_uid:childUid(c),_modified:true,_isAdded:true})).filter(c=>!(patch.removedChildren[id]||[]).includes(childUid(c))).map(c=>({...c,...(patch.children[id]?.[c._uid]||{})}));row.children=orderGroup(row.children,patch.orders[childGroupKey(id)]);progressFor(row);(row._category==='nextPlan'||row._category==='nextPlanAdHoc'?nextRows:row._category==='adHoc'?adhocs:rows).push(row)}
+ working={...BASE,records:orderedRows(rows),adHoc:orderedRows(adhocs),nextPlan:orderedRows(nextRows)};
+}
+
+function groupKey(r){return [r._category||'records',r.team,r.section||''].join('\u0001')}
+function childGroupKey(parentId){return 'children\u0001'+parentId}
+function orderGroup(items,ids){if(!ids||!ids.length)return items;const ranks=new Map(ids.map((id,i)=>[id,i]));return items.map((r,i)=>({r,i})).sort((a,b)=>(ranks.get(a.r._uid)??(100000+a.i))-(ranks.get(b.r._uid)??(100000+b.i))).map(x=>x.r)}
+function orderedRows(items){const groups=new Map();for(const row of items){const g=groupKey(row);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(row)}for(const [g,arr] of groups)groups.set(g,orderGroup(arr,patch.orders[g]));const positions=new Map();return items.map(row=>{const g=groupKey(row),i=positions.get(g)||0;positions.set(g,i+1);return groups.get(g)[i]})}
+function reorderTask(id,targetId=null,direction=0,parentId=null){
+ if(search.trim()||filter!=='all'){toast('Сначала сбросьте поиск и фильтр, чтобы изменить порядок.');return}
+ const children=parentId!=null,rows=children?(lookupParent(parentId)?.children||[]):(view==='next'?working.nextPlan:working.records.concat(working.adHoc));
+ const item=rows.find(r=>r._uid===id),dest=rows.find(r=>r._uid===targetId);
+ if(!item)return;
+ const g=children?childGroupKey(parentId):groupKey(item),scope=children?rows:rows.filter(r=>groupKey(r)===g);
+ if(dest&&!children&&groupKey(dest)!==g){toast('Перемещение доступно внутри одной секции.');return}
+ const ids=scope.map(r=>r._uid),from=ids.indexOf(id);if(from<0)return;
+ let to=dest?ids.indexOf(targetId):from+direction;
+ if(to<0||to>=ids.length||from===to)return;
+ ids.splice(from,1);ids.splice(to,0,id);patch.orders[g]=ids;
+ logChange('reorder',children?parentId+' / '+id:id,null,{position:to+1});persist();updateAll();
+}
+function orderControls(r,parentId=null){if(!editMode||search.trim()||filter!=='all')return'';const id=escape(r._uid),group=parentId?'child':'parent',parentAttr=parentId?' data-parent-uid="'+escape(parentId)+'"':'';
+ return '<span class="reorder-controls"><span class="drag-handle" role="img" aria-label="Перетащить задачу" title="Перетащить задачу" draggable="true" data-drag-'+group+'="'+id+'"'+parentAttr+'>⠿</span><button type="button" class="reorder-arrow" data-move-'+group+'="'+id+'" data-direction="-1"'+parentAttr+' aria-label="Переместить вверх" title="Вверх">↑</button><button type="button" class="reorder-arrow" data-move-'+group+'="'+id+'" data-direction="1"'+parentAttr+' aria-label="Переместить вниз" title="Вниз">↓</button></span>'}
+let draggedOrder=null;
+function wireReorder(root){
+ root.querySelectorAll('[data-move-parent],[data-move-child]').forEach(btn=>btn.addEventListener('click',()=>reorderTask(btn.dataset.moveParent||btn.dataset.moveChild,null,Number(btn.dataset.direction),btn.dataset.parentUid||null)));
+ root.querySelectorAll('[data-drag-parent],[data-drag-child]').forEach(handle=>{
+  handle.addEventListener('dragstart',e=>{draggedOrder={id:handle.dataset.dragParent||handle.dataset.dragChild,parentId:handle.dataset.parentUid||null};e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',draggedOrder.id)});
+  handle.addEventListener('dragend',()=>{draggedOrder=null;root.querySelectorAll('.drag-over').forEach(el=>el.classList.remove('drag-over'))});
+ });
+ root.querySelectorAll('[data-order-row]').forEach(el=>{
+  el.addEventListener('dragover',e=>{if(!draggedOrder)return;const dest=el.dataset.orderRow,parentId=el.dataset.orderParent||null,from=draggedOrder.id;const rows=parentId?(lookupParent(parentId)?.children||[]):(view==='next'?working.nextPlan:working.records.concat(working.adHoc));const a=rows.find(x=>x._uid===from),b=rows.find(x=>x._uid===dest);if(!a||!b||a===b||draggedOrder.parentId!==parentId||(!parentId&&groupKey(a)!==groupKey(b)))return;e.preventDefault();e.dataTransfer.dropEffect='move';el.classList.add('drag-over')});
+  el.addEventListener('dragleave',()=>el.classList.remove('drag-over'));
+  el.addEventListener('drop',e=>{el.classList.remove('drag-over');if(!draggedOrder)return;e.preventDefault();const from=draggedOrder.id,parent=draggedOrder.parentId;draggedOrder=null;reorderTask(from,el.dataset.orderRow,0,parent)})
+ });
+}
+function applyRemotePatch(remotePatch){if(!cloudSync)return;if(!validPatch(remotePatch))return;patch=normalizePatch(remotePatch);updateAll();}
+if(cloudSync)window.applySprintCloudPatch=applyRemotePatch;
+
+function lookupParent(id){return [...working.records,...working.adHoc,...working.nextPlan].find(r=>r._uid===id)}
+function originalParent(id){return [...BASE.records,...BASE.adHoc,...(BASE.nextPlan||[])].find(r=>uid(r)===id)||patch.additions.find(r=>uid(r)===id)}
+function originalChild(parentId,childId){return (originalParent(parentId)?.children||[]).find(c=>childUid(c)===childId)||(patch.extraChildren[parentId]||[]).find(c=>childUid(c)===childId)}
+function changeCount(){return Object.keys(patch.records).length+Object.values(patch.children).reduce((n,x)=>n+Object.keys(x||{}).length,0)+patch.additions.length+Object.values(patch.extraChildren).reduce((n,x)=>n+x.length,0)+patch.deleted.length+Object.keys(patch.orders||{}).length+Object.values(patch.removedChildren).reduce((n,x)=>n+x.length,0)}
+function persist(){patch.savedAt=new Date().toISOString();if(cloudSync){cloudSync.savePatch(clone(patch)).catch(e=>{console.error('Cloud save failed',e);toast('Изменения не сохранены в Firebase: '+e.message)});return}try{localStorage.setItem(storeKey,JSON.stringify(patch))}catch(e){console.warn('Browser storage unavailable; export file to retain edits',e)}}
+function logChange(action,target,before,after){patch.history.push({at:new Date().toISOString(),action,target,before,after});if(patch.history.length>300)patch.history=patch.history.slice(-300)}
+function updateAll(){materialize();render();renderEditBar();}
+function renderEditBar(){const n=changeCount();$('#editToggle').textContent=editMode?'✓ Закончить правки':'✎ Редактировать';$('#editToggle').classList.toggle('editing',editMode);$('#editStatus').textContent=n?n+' изменений'+(cloudSync?' · общие для команды':' · сохраните HTML или JSON'):'Исходный снимок без изменений';$('#editStatus').classList.toggle('unsaved',!!n);$('#addTask').hidden=!editMode;$('#resetAll').hidden=!n;document.body.classList.toggle('is-editing',editMode)}
+const prog=r=>{if(r.progress==null)return'<span class="smallstate">н/д</span>';let pieces=[],c=r.periodCounts||{};let n=(c.previous||0)+(c.current||0)+(c.remaining||0)+(c.undated_done||0);
+ if(!r.children?.length)pieces=[{b:r.reportBucket|| (r.isDone?'undated_done':'remaining'),v:100}];
+ else if(n>0)pieces=[{b:'previous',v:(c.previous||0)/n*100},{b:'current',v:(c.current||0)/n*100},{b:'undated_done',v:(c.undated_done||0)/n*100},{b:'remaining',v:(c.remaining||0)/n*100}].filter(x=>x.v>0);
+ else pieces=[{b:'remaining',v:100}];return'<div class="progress-row"><div class="track" title="'+escape(r.children?.length?'Выполнено '+r.childDone+' из '+r.childTotal+' (по связанным задачам)':r.status)+'">'+pieces.map(p=>'<span class="seg '+p.b+'" style="width:'+p.v.toFixed(3)+'%"></span>').join('')+'</div><span class="pct">'+r.progress+'%</span></div>'};
+const matchRow=r=>{const q=search.trim().toLowerCase();return!q||[r.name,r.key,r.status,r.section,r.note,...(r.children||[]).flatMap(c=>[c.name,c.key,c.status])].join(' ').toLowerCase().includes(q)};
+const matchStatus=r=>filter==='all'||(filter==='done'&&r.isDone)||(filter==='open'&&!r.isDone&&r.confidence!=='needs-match')||(filter==='missing'&&r.confidence==='needs-match');
+function renderNav(){ $('#teamsNav').innerHTML=TEAMS.map(t=>'<button type="button" class="nav-item '+(selected===t?'active':'')+'" data-team="'+t+'"><span>'+escape(BASE.teams[t])+'</span><span class="nav-count">'+(view==='next'&&!BASE.planMetadata?.[t]&&!working.nextPlan.some(r=>r.team===t)?'—':(view==='next'?working.nextPlan:working.records).filter(r=>r.team===t).length)+'</span></button>').join('');document.querySelectorAll('[data-team]').forEach(b=>b.addEventListener('click',()=>{selected=b.dataset.team;expanded.clear();render()}));}
+const editParentBtn=r=>editMode?'<button class="row-edit" type="button" data-edit-parent="'+escape(r._uid)+'" title="Исправить запись в отчёте">✎</button>':'';
+const editChildBtn=(p,c)=>editMode?'<button class="mini-edit" type="button" data-edit-child="'+escape(p._uid)+'" data-child-uid="'+escape(c._uid)+'" title="Редактировать дочернюю задачу">✎</button>':'';
+function childrenHtml(r){if(!expanded.has(r._uid)||!r.children?.length)return'';
+ const scope=r.period==='149'?'в Sprint 149':'в отчёте спринта';
+ return'<tr class="detailrow"><td colspan="6"><div class="details"><p class="detail-h">Связанные задачи <small>('+r.children.length+') · '+(r.progressScope==='full-linked'?'проверена иерархия Jira':'показана доступная часть / выбранные этапы')+'</small></p><div class="childtable"><div class="child-head"><span>Задача</span><span>Статус</span><span>Оценка</span><span>Готово</span></div>'+r.children.map(c=>'<div class="child '+(c.bucket==='previous'?'prior':'')+'" data-order-row="'+escape(c._uid)+'" data-order-parent="'+escape(r._uid)+'"><div><div class="title">'+orderControls(c,r._uid)+escape(c.name)+(c._modified?' <span class="editchip">правка</span>':'')+'</div><small>'+link(c.key)+' · '+(c.bucket==='previous'?'закрыто до спринта':c.bucket==='current'?'закрыто в спринте':c.bucket==='undated_done'?'готово — период не проверен':c.bucket==='excluded'?'исключено из процента':'ещё не завершено')+'</small></div><div>'+pill(c.status)+'</div><div class="number">'+(c.jiraEstimate==null?'—':nf.format(c.jiraEstimate)+' ч')+editChildBtn(r,c)+'</div><div class="done-number">'+childDoneCell(c)+'</div></div>').join('')+'</div>'+(r.note?'<div class="note">'+escape(r.note)+'</div>':'')+(editMode?'<div class="child-actions"><button class="btn" type="button" data-add-child="'+escape(r._uid)+'">+ Связанная задача</button></div>':'')+'</div></td></tr>';
+}
+function itemHtml(r,adhoc=false){const has=!!r.children?.length,id=r._uid,open=expanded.has(id);const e=has?'<button type="button" class="expand" aria-label="'+(open?'Свернуть':'Раскрыть')+'" aria-expanded="'+open+'" data-expand="'+escape(id)+'">'+(open?'−':'+')+'</button>':'<span class="expand blank">'+(r.kind==='story'?'▦':'•')+'</span>';let flags=[];
+ if(r.confidence==='needs-match')flags.push('<span class="warnpill">сверить ID</span>');
+ if(r.children?.length&&r.progressScope!=='full-linked')flags.push('<span class="smallstate">частично</span>');
+ if(adhoc)flags.push('<span class="warnpill">ad-hoc</span>');if(r.period==='149'&&r.carryOver)flags.push('<span class="next-carry">↗ из Sprint 148</span>');
+ if(r._modified)flags.push('<span class="editchip">ручная правка</span>');
+ if(r._isAdded)flags.push('<span class="editchip">добавлено</span>');
+ return'<tr data-order-row="'+escape(id)+'" class="task-row '+(r.confidence==='needs-match'?'fuzzy ':'')+(adhoc?'adrow':'')+'"><td><div class="title-layout">'+e+orderControls(r)+'<div class="titletext"><div class="name">'+escape(r.name)+'</div><div class="meta">'+link(r.key)+'<span>'+(r.kind==='story'?'Story':r.kind==='group'?'Группа / этапы':'Task')+'</span>'+(r.children?.length?'<span>· '+r.childDone+'/'+r.childTotal+' готово по связям</span>':'')+(editMode&&!has&&(r.kind==='story'||r.kind==='group')?'<button class="add-child-link" type="button" data-add-child="'+escape(r._uid)+'">+ связанная задача</button>':'')+'</div></div>'+editParentBtn(r)+'</div></td><td>'+pill(r.status)+(r._modified&&r.status!==originalParent(id)?.status?'<small class="overridelabel">исправлено для отчёта</small>':'')+'</td><td>'+prog(r)+'</td><td class="num">'+hrs(reportEstimate(r))+'</td><td class="num">'+doneCell(r)+'</td><td>'+flags.join(' ')+'</td></tr>'+childrenHtml(r)}
+function renderTable(){const base=working.records.filter(r=>r.team===selected),sections=[...new Set(base.map(r=>r.section))],matched=base.filter(r=>matchRow(r)&&matchStatus(r));let out='';for(const sec of sections){const list=matched.filter(x=>x.section===sec);if(list.length)out+='<tr class="section-row"><td colspan="6">'+escape(sec)+' <span style="float:right;color:#abb6c1">'+list.length+'</span></td></tr>'+list.map(r=>itemHtml(r)).join('')}
+ const adhoc=working.adHoc.filter(r=>r.team===selected&&matchRow(r)&&matchStatus(r));if(adhoc.length)out+='<tr><td colspan="6" class="adhead">ВНЕПЛАНОВАЯ РАБОТА / AD-HOC · '+adhoc.length+'</td></tr>'+adhoc.map(r=>itemHtml(r,true)).join('');
+ $('#taskRows').innerHTML=out||'<tr><td colspan="6"><div class="empty">По этому фильтру задач не найдено.</div></td></tr>';$('#tableCaption').textContent='Показано '+matched.length+' из '+base.length+' плановых позиций'+(adhoc.length?' · '+adhoc.length+' ad-hoc':'');
+ document.querySelectorAll('[data-expand]').forEach(b=>b.addEventListener('click',()=>{const id=b.dataset.expand;expanded.has(id)?expanded.delete(id):expanded.add(id);renderTable()}));
+ document.querySelectorAll('[data-edit-parent]').forEach(b=>b.addEventListener('click',()=>openEditor('parent',b.dataset.editParent)));
+ document.querySelectorAll('[data-edit-child]').forEach(b=>b.addEventListener('click',()=>openEditor('child',b.dataset.editChild,b.dataset.childUid)));
+ document.querySelectorAll('[data-add-child]').forEach(b=>b.addEventListener('click',()=>openEditor('new-child',b.dataset.addChild)));
+ wireReorder($('#taskRows'));
+ const allExpandable=matched.filter(r=>r.children?.length);$('#allExpand').textContent=allExpandable.length&&allExpandable.every(r=>expanded.has(r._uid))?'Свернуть все':'Раскрыть все';
+}
+
+function renderNext(){
+ const all=working.nextPlan.filter(r=>r.team===selected),visible=all.filter(r=>matchRow(r)&&matchStatus(r));
+ $('#nextBody').hidden=all.length===0;$('#nextEmpty').hidden=all.length!==0;
+ $('#nextBadge').textContent=all.length?'Jira snapshot · 30.11.2026':'Ожидает планирования';
+ if(!all.length){return;}
+ const stories=all.filter(r=>r.kind==='story'),tied=all.filter(r=>r.carryOver),missing=all.filter(r=>r.planned==null),known=all.reduce((n,r)=>n+(r.planned||0),0);
+ const countIssues=all.length+all.reduce((n,r)=>n+(r.children||[]).length,0)-stories.filter(r=>!r.directSprint149).length;
+ // Count direct 149 Jira issues: standalones + direct-parent Stories + children. Excludes parent Stories with no Sprint149 membership.
+ const cards=[['Позиции в плане',all.length,'','Story + одиночные'],['Story',stories.length,'','без дублирования'],['Оценка доступной работы',nf.format(known),'ч','неполная при н/д'],['Без оценки',missing.length,'','верхних позиций'],['С 148-го',tied.length,'','Story / задачи']];
+ $('#nextStats').innerHTML=cards.map(v=>'<div class="stat"><small>'+escape(v[0])+'</small><strong>'+escape(v[1])+'<span class="unit">'+escape(v[2])+'</span></strong><span class="next-faint">'+escape(v[3])+'</span></div>').join('');
+ $('#nextInfo').textContent='';
+ const sections=[...new Set(all.map(r=>r.section))];let out='';
+ for(const sec of sections){const rows=visible.filter(r=>r.section===sec&&r._category!=='nextPlanAdHoc');if(rows.length)out+='<tr class="section-row"><td colspan="6">'+escape(sec)+' <span style="float:right;color:#abb6c1">'+rows.length+'</span></td></tr>'+rows.map(nextItemHtml).join('')}
+ const extra=visible.filter(r=>r._category==='nextPlanAdHoc');if(extra.length)out+='<tr><td colspan="6" class="adhead">ВНЕПЛАНОВАЯ РАБОТА / AD-HOC · '+extra.length+'</td></tr>'+extra.map(nextItemHtml).join('');
+ $('#nextPlanRows').innerHTML=out||'<tr><td colspan="6"><div class="empty">По вашему фильтру задач Sprint 149 не найдено.</div></td></tr>';
+ $('#nextCaption').textContent='Показано '+visible.length+' из '+all.length+' позиций · '+all.reduce((n,r)=>n+(r.children||[]).length,0)+' связанных задач внутри Story';
+ $('#nextSearchHint').textContent=visible.length+' / '+all.length;
+ document.querySelectorAll('#nextPlanRows [data-expand]').forEach(b=>b.addEventListener('click',()=>{expanded.has(b.dataset.expand)?expanded.delete(b.dataset.expand):expanded.add(b.dataset.expand);renderNext()}));
+ document.querySelectorAll('#nextPlanRows [data-edit-parent]').forEach(b=>b.addEventListener('click',()=>openEditor('parent',b.dataset.editParent)));
+ document.querySelectorAll('#nextPlanRows [data-edit-child]').forEach(b=>b.addEventListener('click',()=>openEditor('child',b.dataset.editChild,b.dataset.childUid)));
+ document.querySelectorAll('#nextPlanRows [data-add-child]').forEach(b=>b.addEventListener('click',()=>openEditor('new-child',b.dataset.addChild)));
+ wireReorder($('#nextPlanRows'));
+ const expandable=visible.filter(r=>r.children?.length);$('#nextExpandAll').textContent=expandable.length&&expandable.every(r=>expanded.has(r._uid))?'Свернуть все':'Раскрыть все';
+}
+function nextItemHtml(r){const has=!!r.children?.length,id=r._uid,open=expanded.has(id);const expand=has?'<button type="button" class="expand" aria-label="Раскрыть дочерние задачи" aria-expanded="'+open+'" data-expand="'+escape(id)+'">'+(open?'−':'+')+'</button>':'<span class="expand blank">'+(r.kind==='story'?'▦':'•')+'</span>';
+ let flags=[];if(r.carryOver)flags.push('<span class="next-carry">↗ из 148</span>');if(r._modified)flags.push('<span class="editchip">ручная правка</span>');if(r.planned==null)flags.push('<span class="warnpill">нужна оценка</span>');if(r._category==='nextPlanAdHoc')flags.push('<span class="warnpill">ad-hoc</span>');
+ const childCount=has?r.children.length+' задач':(r.kind==='story'?'—':'одиночная');
+ return '<tr class="task-row" data-order-row="'+escape(id)+'"><td><div class="title-layout">'+expand+orderControls(r)+'<div class="titletext"><div class="name">'+escape(r.name)+'</div><div class="meta">'+link(r.key)+'<span>'+(r.kind==='story'?'Story':'Task')+'</span>'+(r.carryOver?'<span>· продолжение</span>':'')+(has?'<span>· '+escape(childCount)+'</span>':'')+'</div></div>'+editParentBtn(r)+'</div></td><td>'+pill(r.status)+'</td><td>'+prog(r)+'</td><td class="num">'+hrs(reportEstimate(r))+'</td><td class="num">'+doneCell(r)+'</td><td>'+flags.join(' ')+'</td></tr>'+childrenHtml(r);
+}
+function render(){renderNav();$('#teamTitle').textContent=BASE.teams[selected];$('#sprintCaption').textContent=BASE.jiraSprints[selected]+' · 30.11.2026'+(changeCount()?' · с ручными корректировками':'');$('#nextTeamTitle').textContent=BASE.teams[selected]+' · План Sprint 149';$('#nextSprint').textContent=selected==='web'?'Следующий WEB-спринт · план в Jira пока отсутствует':'All Sprint 149 · 30.11.2026';
+ const a=working.records.filter(r=>r.team===selected),ads=working.adHoc.filter(r=>r.team===selected);const estimate=a.reduce((n,r)=>n+(r.jiraEstimate||0),0);$('#statCount').textContent=a.length;$('#statEstimate').innerHTML=nf.format(estimate)+'<span class="unit">ч</span>';$('#statDone').textContent=a.filter(r=>r.isDone).length+' / '+a.filter(r=>r.confidence!=='needs-match').length;$('#statAdhoc').textContent=ads.length;
+ $('#reportInfo').textContent=(selected==='web'?'Команда Web использует WCB Sprint 26, а не All Sprint 148. ':'')+'Оценка — Jira Original Estimate для Sprint 148; в плане Sprint 149 — объём работы команды в новом спринте. «Готово» показывает часы по завершённым задачам; для Story с собственной оценкой часы распределяются пропорционально количеству выполненных дочерних задач. ≈ означает непроверенную дату завершения или пропорциональную оценку. Выполненное до спринта не включено. Jira не меняется.';
+ renderTable();renderNext();$('#resultsView').hidden=view!=='results';$('#nextView').hidden=view!=='next';document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));}
+function formText(id,label,value,kind='text',hint=''){return'<label class="edit-field"><span>'+label+'</span>'+(kind==='textarea'?'<textarea id="'+id+'" rows="3">'+escape(value??'')+'</textarea>':'<input id="'+id+'" type="'+kind+'" value="'+escape(value??'')+'" '+(kind==='number'?'min="0" step="any" inputmode="decimal"':'')+'>')+(hint?'<small>'+hint+'</small>':'')+'</label>'}
+const statuses=['Done','Ready for release','Ready for testing','Ready for pre-release','Ready for deploy','Testing','Developing','In Progress','Review','Ready for development','New','Hold','Plan','Changes Requested','Reopen','Requirements testing','Refusal','Cancel','Не сопоставлено'];
+function selectField(id,label,value,opts,hint=''){let all=[...opts];if(value&&!all.some(v=>String(v.value??v)===String(value)))all.unshift(value);return'<label class="edit-field"><span>'+label+'</span><select id="'+id+'">'+all.map(v=>{const vv=typeof v==='string'?v:v.value,txt=typeof v==='string'?v:v.label;return'<option value="'+escape(vv)+'" '+(String(vv)===String(value)?'selected':'')+'>'+escape(txt)+'</option>'}).join('')+'</select>'+(hint?'<small>'+hint+'</small>':'')+'</label>'}
+let editorCtx=null;
+function openEditor(type,parentId=null,childId=null){const dialog=$('#editorDialog'),add=type==='new-parent'||type==='new-child';let r=null,original=null;
+ if(type==='parent'||type==='child'||type==='new-child'){r=lookupParent(parentId);original=originalParent(parentId);if(!r){alert('Запись не найдена.');return}}
+ if(type==='child'){r=r.children.find(c=>c._uid===childId);original=originalChild(parentId,childId);if(!r){alert('Дочерняя задача не найдена.');return}}
+ if(type==='new-parent')r={team:selected,period:view==='next'?'149':null,section:view==='next'?'Отдельные задачи':'Основные',name:'',key:'',status:'Ready for development',kind:'task',planned:null,jiraEstimate:null,logged:null,note:'',category:view==='next'?'nextPlan':'records',reportBucket:'remaining',confidence:'manual'};
+ if(type==='new-child')r={name:'',key:'',status:'Ready for development',planned:null,jiraEstimate:null,logged:null,note:'',bucket:'remaining'};
+ editorCtx={type,parentId,childId};
+ const isChild=type==='child'||type==='new-child';const originalStatus=original?.status;
+ $('#editorTitle').textContent=type==='new-parent'?'Добавить задачу':type==='new-child'?'Добавить связанную задачу':isChild?'Редактирование дочерней задачи':'Редактирование инициативы / задачи';
+ $('#editorSubtitle').textContent=original?'Исходное значение Jira: '+originalStatus+' · '+(original.key||'без ID'):'Новая запись будет создана только в этом отчёте, без изменений Jira.';
+ let form='<div class="form-grid">';
+ form+=formText('edName','Название',r.name);
+ form+=formText('edKey','Jira ID',r.key||'','text','Ссылка на задачу. Ручную привязку к Jira желательно проверить перед финализацией.');
+ form+=selectField('edStatus','Статус для отчёта',r.status,statuses,'Done / Ready for release / Ready for testing / Ready for deploy = готово; остальные = в работе.');
+ form+=selectField('edPeriod','Период выполнения',isChild?r.bucket:r.reportBucket,[{value:'undated_done',label:'Автоматически / дата не проверена'},{value:'previous',label:'Выполнено до спринта · тёмно-зелёный'},{value:'current',label:'Выполнено в спринте · светло-зелёный'},{value:'remaining',label:'Осталось · серый'}],'Применяется только для выполненных статусов.');
+ const is149Parent=!isChild&&(r.period==='149'||r._category==='nextPlan'||r._category==='nextPlanAdHoc'||view==='next');
+ form+=formText('edEstimate','Оценка, часов',is149Parent?r.planned:r.jiraEstimate,'number','Ручное исправление действует только в отчёте и не меняет Jira.');
+ if(!isChild){form+=selectField('edSection','Раздел',r.section||'Основные',['Истории / инициативы','Самостоятельные QA / AQA','Отдельные технические задачи','Отдельные задачи','Инициативы','Основные','Технические','Технічні','Реєстрація ЮО','Авторизація','Релизные задачи','Задачи','Дополнительно','Прочее'].map(x=>({value:x,label:x})));form+=selectField('edCategory','Тип планирования',r._category||r.category||'records',(r.period==='149'||view==='next'?[{value:'nextPlan',label:'План Sprint 149'},{value:'nextPlanAdHoc',label:'Внеплановая в Sprint 149'}]:[{value:'records',label:'Плановая задача'},{value:'adHoc',label:'Внеплановая (ad-hoc)'}]));}
+ form+=formText('edNote','Комментарий / причина корректировки',r.note||'','textarea');form+='</div>';
+ $('#editorFields').innerHTML=form;
+ $('#editorDelete').hidden=type==='new-parent'||type==='new-child';
+ $('#editorReset').hidden=add||r._isAdded||(!(type==='parent'?patch.records[parentId]:patch.children[parentId]?.[childId]));
+ dialog.showModal();$('#edName').focus();
+}
+function numberOrNull(id){const text=$(id).value.trim().replace(',','.');if(!text)return null;const x=Number(text);if(!Number.isFinite(x)||x<0)throw new Error('Часы должны быть положительным числом либо пустыми.');return x}
+function editorSave(){if(!editorCtx)return;const {type,parentId,childId}=editorCtx;const isChild=type==='child'||type==='new-child';const name=$('#edName').value.trim(),key=$('#edKey').value.trim().toUpperCase();if(!name)throw new Error('Укажи название задачи.');if(key&&!/^[A-Z][A-Z0-9_]*-\d+$/.test(key))throw new Error('Jira ID должен быть вида PC-12345 или WCB-123.');
+ const targetParent=isChild?null:(type==='parent'?lookupParent(parentId):null);
+ const is149Parent=!isChild&&(targetParent?.period==='149'||targetParent?._category==='nextPlan'||targetParent?._category==='nextPlanAdHoc'||(type==='new-parent'&&view==='next'));
+ const estimate=numberOrNull('#edEstimate');
+ const values={name,key:key||null,status:$('#edStatus').value,note:$('#edNote').value.trim(),...(is149Parent?{planned:estimate}:{jiraEstimate:estimate})};
+ if(isChild){values.bucket=doneBucket(values.status,$('#edPeriod').value)}else{values.reportBucket=doneBucket(values.status,$('#edPeriod').value);values.section=$('#edSection').value;values.category=$('#edCategory').value;}
+ let before=null,after=null,target='';
+ if(type==='new-parent'){const id='manual:'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);const r={...values,team:selected,period:view==='next'?'149':null,_manualId:id,kind:'task',children:[],confidence:'manual',progressScope:'status',jiraSprint:view==='next'?'All Sprint 149':BASE.jiraSprints[selected],snapshot:view==='next'?'2026-11-30':BASE.generated};patch.additions.push(r);target=id;after=r;}
+ else if(type==='new-child'){const id='manual-child:'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);const c={...values,_manualId:id,in149:view==='next',in148:view!=='next'};patch.extraChildren[parentId]??=[];patch.extraChildren[parentId].push(c);target=parentId+' / '+id;after=c;expanded.add(parentId);}
+ else if(type==='parent'){before=patch.records[parentId]||{};patch.records[parentId]={...before,...values};if(values.key&&!originalParent(parentId)?.key&&originalParent(parentId)?.confidence==='needs-match')patch.records[parentId].confidence='manual'; target=parentId;after=patch.records[parentId];}
+ else {patch.children[parentId]??={};before=patch.children[parentId][childId]||{};patch.children[parentId][childId]={...before,...values};target=parentId+' / '+childId;after=patch.children[parentId][childId];}
+ logChange('edit',target,before,after);persist();$('#editorDialog').close();updateAll();toast('Изменение применено к отчёту. Для надёжного сохранения скачайте HTML с правками.');
+}
+function editorDelete(){if(!editorCtx)return;const {type,parentId,childId}=editorCtx;if(!confirm('Убрать эту запись из отчёта? В Jira ничего не изменится.'))return;let target;
+ if(type==='parent'){target=parentId; if(!patch.deleted.includes(parentId))patch.deleted.push(parentId)}
+ else if(type==='child'){target=parentId+' / '+childId;patch.removedChildren[parentId]??=[];if(!patch.removedChildren[parentId].includes(childId))patch.removedChildren[parentId].push(childId)}
+ else return;logChange('remove',target,null,null);persist();$('#editorDialog').close();updateAll();}
+function editorReset(){if(!editorCtx)return;const {type,parentId,childId}=editorCtx;let target;
+ if(type==='parent'){target=parentId;delete patch.records[parentId]}
+ else if(type==='child'){target=parentId+' / '+childId;if(patch.children[parentId])delete patch.children[parentId][childId]}
+ else return;logChange('revert',target,null,null);persist();$('#editorDialog').close();updateAll();}
+let toastTimer;
+function toast(m){const box=$('#toast');box.textContent=m;box.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>box.hidden=true,4900)}
+function saveFile(filename,body,mime){const b=new Blob([body],{type:mime}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),800)}
+function safeJson(x){return JSON.stringify(x).replace(/</g,'\\u003c')}
+function downloadHTML(){const target=document.getElementById('embedded-edits');target.textContent=safeJson(patch);const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;saveFile('sprint148_149_all_teams_EDITED_'+new Date().toISOString().slice(0,10)+'.html',html,'text/html;charset=utf-8');toast('Скачана самостоятельная HTML-версия с вашими правками.');}
+function downloadPatch(){saveFile('sprint148_manual_edits_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(patch,null,2),'application/json;charset=utf-8');toast('Сохранён файл правок: его можно загрузить в новую версию отчёта.');}
+function cleanRecord(r){const x=clone(r);for(const k of Object.keys(x))if(k.startsWith('_'))delete x[k];for(const c of x.children||[])for(const k of Object.keys(c))if(k.startsWith('_'))delete c[k];delete x.category;delete x.reportBucket;return x}
+function downloadFullSnapshot(){const data={...BASE,generated:BASE.generated,manualEditsAppliedAt:new Date().toISOString(),records:working.records.map(cleanRecord),adHoc:working.adHoc.map(cleanRecord),nextPlan:working.nextPlan.map(cleanRecord),manualEditsHistory:patch.history,manualDisplayOrder:patch.orders};saveFile('sprint148_149_snapshot_with_edits_'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2),'application/json;charset=utf-8');}
+function downloadCSV(){const arr=(view==='next'?working.nextPlan:working.records.concat(working.adHoc)).filter(r=>r.team===selected);const cols=['team','section','key','name','status','estimate','done_estimate','done_preliminary','progress','confidence','note'];const csv=[cols.join(';'),...arr.map(r=>cols.map(k=>'"'+String(k==='team'?BASE.teams[r.team]:k==='estimate'?reportEstimate(r)??'':k==='done_estimate'?(doneEstimate(r).missing?'':Math.round((doneEstimate(r).confirmed+doneEstimate(r).unverified)*100)/100):k==='done_preliminary'?(doneEstimate(r).unverified>0||doneEstimate(r).approx?'yes':'no'):r[k]??'').replace(/"/g,'""')+'"').join(';'))].join('\r\n');saveFile('sprint_report_'+selected+'_with_edits.csv','\ufeff'+csv,'text/csv;charset=utf-8')}
+function importPatch(f){if(!f)return;const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);if(!validPatch(obj))throw new Error('Это не файл правок дашборда. Загрузите sprint148_manual_edits_*.json.');if(obj.baseGenerated!==BASE.generated&&!confirm('Правки созданы на основе другого снимка. Применить их к текущему отчёту? Совпадающие Jira ID будут сохранены.'))return;if(!confirm('Загрузить правки из файла? Текущие несохранённые правки будут заменены.'))return;patch=normalizePatch(obj);persist();updateAll();const known=new Set([...BASE.records,...BASE.adHoc,...(BASE.nextPlan||[]),...patch.additions].map(uid));const missing=Object.keys(patch.records).filter(id=>!known.has(id));toast('Файл правок загружен.'+(missing.length?' Не удалось сопоставить '+missing.length+' строк — проверьте историю.':''));}catch(e){alert('Не удалось загрузить правки: '+e.message)}};reader.onerror=()=>alert('Не удалось прочитать файл.');reader.readAsText(f,'utf-8');}
+function showHistory(){const data=patch.history.slice(-40).reverse();$('#historyRows').innerHTML=data.length?data.map(h=>'<div class="history-entry"><strong>'+escape(h.action==='edit'?'Исправление':h.action==='remove'?'Удалено из отчёта':h.action==='revert'?'Сброшено':h.action==='reorder'?'Порядок задач':'Изменение')+'</strong><span>'+escape(new Date(h.at).toLocaleString('ru-RU'))+'</span><p>'+escape(h.target)+'</p></div>').join(''):'<div class="note">Пока нет ручных изменений.</div>';$('#historyDialog').showModal();}
+$('#search').addEventListener('input',e=>{search=e.target.value;renderTable()});$('#nextSearch').addEventListener('input',e=>{search=e.target.value;renderNext()});$('#statusFilter').addEventListener('change',e=>{filter=e.target.value;renderTable()});$('#nextStatusFilter').addEventListener('change',e=>{filter=e.target.value;renderNext()});$('#nextExpandAll').addEventListener('click',()=>{const a=working.nextPlan.filter(r=>r.team===selected&&matchRow(r)&&matchStatus(r)&&r.children?.length);const all=a.length&&a.every(r=>expanded.has(r._uid));a.forEach(r=>all?expanded.delete(r._uid):expanded.add(r._uid));renderNext()});$('#allExpand').addEventListener('click',()=>{const arr=working.records.filter(r=>r.team===selected&&matchRow(r)&&matchStatus(r)&&r.children?.length);const all=arr.length&&arr.every(r=>expanded.has(r._uid));arr.forEach(r=>all?expanded.delete(r._uid):expanded.add(r._uid));renderTable()});document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{view=b.dataset.view;search='';filter='all';$('#search').value='';$('#statusFilter').value='all';$('#nextSearch').value='';$('#nextStatusFilter').value='all';render()}));
+$('#nextCsv').addEventListener('click',downloadCSV);$('#nextJson').addEventListener('click',downloadFullSnapshot);$('#editToggle').addEventListener('click',()=>{editMode=!editMode;renderEditBar();renderTable();renderNext()});$('#addTask').addEventListener('click',()=>openEditor('new-parent'));$('#exportCsv').addEventListener('click',downloadCSV);$('#exportJson').addEventListener('click',downloadFullSnapshot);$('#downloadHtml').addEventListener('click',downloadHTML);$('#exportEdits').addEventListener('click',downloadPatch);$('#importEdits').addEventListener('click',()=>$('#importFile').click());$('#importFile').addEventListener('change',e=>{importPatch(e.target.files[0]);e.target.value=''});$('#showHistory').addEventListener('click',showHistory);
+$('#resetAll').addEventListener('click',()=>{if(!confirm('Сбросить все ручные правки и вернуться к исходному снимку? Сначала скачайте файл правок, если хотите их сохранить.'))return;patch=emptyPatch();persist();updateAll();toast('Исходный снимок восстановлен.');});
+$('#editorForm').addEventListener('submit',e=>{e.preventDefault();try{editorSave()}catch(ex){alert(ex.message)}});$('#editorCancel').addEventListener('click',()=>$('#editorDialog').close());$('#editorDelete').addEventListener('click',editorDelete);$('#editorReset').addEventListener('click',editorReset);$('#historyClose').addEventListener('click',()=>$('#historyDialog').close());if(cloudSync){$('#downloadHtml').hidden=true;$('#editStatus').title='Изменения сохраняются в Firestore для всех приглашённых редакторов';}
+materialize();render();renderEditBar();
+};
+
+</script>
+<script src="firebase-config.js"></script>
+<script type="module" src="firebase-app.js"></script>
+</body>
+</html>
