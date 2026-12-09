@@ -89,3 +89,18 @@ test('epic does not swallow its stories', () => {
   const res = buildRows(cfg, { issues: iss, sprintKeys: new Set(['CB-1', 'CB-2', 'CB-3', 'CB-4']), plans: new Map(), history: new Map(), period: 'current', sprintStart });
   assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['CB-1', ['CB-3']], ['CB-2', ['CB-4']]]);
 });
+
+test('ad-hoc child of a story becomes its own ad-hoc row, even if its type is excluded', () => {
+  const c2 = { ...cfg, scope: { excludeIssueTypes: ['AQA Task'] } };
+  const list = [
+    raw('PC-1', { type: 'Story', team: PAY, links: [gantt('inwardIssue', 'PC-2'), gantt('inwardIssue', 'PC-3')] }),
+    raw('PC-2', { team: PAY, labels: ['ad-hoc'], links: [gantt('outwardIssue', 'PC-1')] }),
+    raw('PC-3', { team: PAY, links: [gantt('outwardIssue', 'PC-1')] }),
+    raw('PC-4', { type: 'AQA Task', team: PAY, labels: ['ad-hoc'] }),
+    raw('PC-5', { type: 'AQA Task', team: PAY }),
+  ];
+  const iss = new Map(list.map(r => [r.key, normalize(r, c2)]));
+  const res = buildRows(c2, { issues: iss, sprintKeys: new Set(list.map(r => r.key)), plans: new Map(), history: new Map(), period: 'current', sprintStart });
+  assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['PC-1', ['PC-3']]]);
+  assert.deepEqual(res.adHoc.map(r => r.key), ['PC-2', 'PC-4']);
+});

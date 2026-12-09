@@ -89,6 +89,7 @@ export function buildRows(cfg, ctx) {
   const topOf = key => {
     let cur = get(key), guard = 0;
     while (cur && guard++ < 3) {
+      if (H.isAdHoc(cur)) break; // ad-hoc work is always its own row
       if (cur.isSubtask && cur.parentKey && get(cur.parentKey)) { cur = get(cur.parentKey); continue; }
       const p = cur.ganttParents.map(get).find(Boolean);
       if (p && !(H.isStory(cur))) { cur = p; continue; }
@@ -121,12 +122,12 @@ export function buildRows(cfg, ctx) {
   // Report scope filters (config.scope). Release-plan items are always shown.
   const scope = cfg.scope || {};
   const exTypes = new Set(scope.excludeIssueTypes || []), exProjects = new Set(scope.excludeProjects || []);
-  const excluded = (top, row) =>
+  const excluded = (top, row) => !H.isAdHoc(top) && (
     exTypes.has(top.type) || exProjects.has(top.key.split('-')[0]) ||
-    (scope.hideDoneBeforeSprint && row.reportBucket === 'previous' && row.children.every(c => c.bucket === 'previous' || c.bucket === 'excluded'));
+    (scope.hideDoneBeforeSprint && row.reportBucket === 'previous' && row.children.every(c => c.bucket === 'previous' || c.bucket === 'excluded')));
   const childrenOf = top => {
     // Stories (and planned keys) are rows of their own, never children of an epic/story.
-    const list = [...new Set([...top.ganttChildren, ...top.subtaskKeys])].filter(k => get(k) && !planByKey.has(k) && !H.isStory(get(k)));
+    const list = [...new Set([...top.ganttChildren, ...top.subtaskKeys])].filter(k => get(k) && !planByKey.has(k) && !H.isStory(get(k)) && !H.isAdHoc(get(k)));
     return list;
   };
 
