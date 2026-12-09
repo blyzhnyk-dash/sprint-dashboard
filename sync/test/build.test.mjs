@@ -39,9 +39,10 @@ test('story with gantt children rolls up; no double rows', () => {
   const story = out.records.find(r => r.key === 'PC-14554');
   assert.equal(story.section, 'Релиз · Must');
   assert.equal(story.team, 'payments');
-  assert.deepEqual(story.children.map(c => [c.key, c.bucket]), [['PC-14555', 'current'], ['PC-14556', 'previous'], ['PC-14537', 'previous']]);
+  // PC-14537 is a "BA task": hidden everywhere (config.scope.alwaysExclude)
+  assert.deepEqual(story.children.map(c => [c.key, c.bucket]), [['PC-14555', 'current'], ['PC-14556', 'previous']]);
   assert.equal(story.children[0].team, 'T');
-  assert.equal(story.jiraEstimate, 11);
+  assert.equal(story.jiraEstimate, 3);
   assert.equal(story.estimateFromChildren, true);
   for (const k of ['PC-14555', 'PC-14556', 'PC-14537']) assert.ok(!out.records.some(r => r.key === k), k + ' must not be a row');
 });
