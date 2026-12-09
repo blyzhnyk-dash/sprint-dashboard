@@ -104,3 +104,20 @@ test('ad-hoc child of a story becomes its own ad-hoc row, even if its type is ex
   assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['PC-1', ['PC-3']]]);
   assert.deepEqual(res.adHoc.map(r => r.key), ['PC-2', 'PC-4']);
 });
+
+test('BA project and BA task type are hidden everywhere', () => {
+  const c2 = { ...cfg, scope: { alwaysExclude: { projects: ['BA'], issueTypes: ['BA task'] } } };
+  const list = [
+    raw('PC-1', { type: 'Story', team: PAY, links: [gantt('inwardIssue', 'PC-2'), gantt('inwardIssue', 'PC-3')] }),
+    raw('PC-2', { type: 'BA task', status: 'Done', team: PAY, links: [gantt('outwardIssue', 'PC-1')] }),
+    raw('PC-3', { team: PAY, links: [gantt('outwardIssue', 'PC-1')] }),
+    raw('BA-7', { type: 'Idea Task', team: PAY, labels: ['ad-hoc'] }),
+    raw('BA-8', { type: 'Idea Task', team: PAY }),
+  ];
+  const iss = new Map(list.map(r => [r.key, normalize(r, c2)]));
+  const plans = new Map([['payments', { items: [{ key: 'BA-8', category: 'PO' }, { key: 'PC-1', category: 'Must' }] }]]);
+  const res = buildRows(c2, { issues: iss, sprintKeys: new Set(list.map(r => r.key)), plans, history: new Map(), period: 'current', sprintStart });
+  assert.deepEqual(res.records.map(r => [r.key, r.children.map(c => c.key)]), [['PC-1', ['PC-3']]]);
+  assert.equal(res.adHoc.length, 0);
+  assert.equal(res.warnings.length, 0);
+});

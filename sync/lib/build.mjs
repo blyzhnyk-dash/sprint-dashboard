@@ -83,7 +83,11 @@ export function buildRows(cfg, ctx) {
   const H = makeHelpers(cfg);
   const { issues, sprintKeys, plans, history, period } = ctx;
   const warnings = [];
-  const get = k => issues.get(k);
+  const hard = cfg.scope?.alwaysExclude || {};
+  const hardProjects = new Set(hard.projects || []), hardTypes = new Set(hard.issueTypes || []);
+  // Not development work: never shown anywhere (rows, release plan, children, ad-hoc).
+  const isHidden = i => !!i && (hardProjects.has(i.key.split('-')[0]) || hardTypes.has(i.type));
+  const get = k => { const i = issues.get(k); return isHidden(i) ? undefined : i; };
 
   // 1. Which top-level row does every sprint issue roll up into?
   const topOf = key => {
@@ -114,6 +118,7 @@ export function buildRows(cfg, ctx) {
     planByKey.set(it.key, { ...it, teamId });
   }
   for (const key of planByKey.keys()) {
+    if (isHidden(issues.get(key))) continue;
     if (!get(key)) { warnings.push(`${key} из плана релиза не найден в Jira или нет доступа`); continue; }
     if (!rowsByKey.has(key)) rowsByKey.set(key, { topKey: key, viaChildren: [] });
   }
