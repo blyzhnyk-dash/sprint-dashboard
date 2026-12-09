@@ -1,0 +1,44 @@
+name: Sync Jira
+
+on:
+  workflow_dispatch:
+    inputs:
+      sprint:
+        description: "Номер All Sprint (пусто = активный)"
+        required: false
+        default: ""
+      requested_by:
+        description: "Кто запустил"
+        required: false
+        default: ""
+
+concurrency:
+  group: jira-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: sync/package-lock.json
+      - run: npm ci --omit=dev
+        working-directory: sync
+      - name: Sync
+        working-directory: sync
+        env:
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          SPRINT: ${{ inputs.sprint }}
+          REQUESTED_BY: ${{ inputs.requested_by || github.actor }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: node sync.mjs

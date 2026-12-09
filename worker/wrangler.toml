@@ -1,0 +1,10 @@
+name = "sprint-dashboard-sync"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "dasboard-report"
+GITHUB_REPO = "blyzhnyk-dash/sprint-dashboard"
+WORKFLOW_FILE = "sync.yml"
+ALLOWED_ORIGIN = "https://dasboard-report.web.app,https://dasboard-report.firebaseapp.com"
