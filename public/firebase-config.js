@@ -7,3 +7,6 @@ window.FIREBASE_CONFIG = {
   "messagingSenderId": "670710907030",
   "appId": "1:670710907030:web:834a2a29eda89041c802b7"
 };
+
+// Cloudflare Worker that starts the Jira sync (worker/, deployed by GitHub Actions).
+window.SYNC_ENDPOINT = "https://sprint-dashboard-sync.proeskalampar.workers.dev";
