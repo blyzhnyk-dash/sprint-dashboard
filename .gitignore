@@ -1,0 +1,6 @@
+node_modules/
+.env
+*.local
+service-account*.json
+report_seed_PRIVATE*.json
+.firebase/
