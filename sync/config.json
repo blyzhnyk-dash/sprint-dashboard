@@ -94,28 +94,23 @@
     }
   },
   "scope": {
-    "excludeIssueTypes": [
-      "BA task",
-      "Idea Task",
-      "Marketing Task",
-      "AQA Task"
-    ],
-    "excludeProjects": [
-      "BA",
-      "MAR"
-    ],
+    "excludeIssueTypes": [],
+    "excludeProjects": [],
     "hideDoneBeforeSprint": false,
     "comment": "Что не показывать в отчёте (кроме задач из плана релиза)",
     "alwaysExclude": {
       "projects": [
-        "BA"
+        "BA",
+        "MAR"
       ],
       "issueTypes": [
         "BA task",
         "Idea Task",
-        "Epic"
+        "Epic",
+        "Marketing Task",
+        "AQA Task"
       ],
-      "comment": "Не разработка и контейнеры над Story (BA-задачи, эпики): не показывать нигде. Корень отчёта — Story, созданная BA."
+      "comment": "Не разработка (BA, маркетинг, AQA) и эпики: не показывать нигде — ни строкой, ни внутри Story, ни в ad-hoc. Корень отчёта — Story."
     }
   }
 }
