@@ -71,7 +71,7 @@ function enrich(r) {
   const isRel = !!r.release || String(r.section || '').startsWith('Релиз');
   const earlierOnly = !isRel && leaves.length > 0 && cnt.earlier === leaves.length;
   const risks = [];
-  if (isRel) {
+  if (isRel && !devReady) { // finished work is not a risk, wherever it sits
     if (r.inSprint === false) risks.push('Не в спринті');
     if (!started) risks.push('Не розпочато');
     if (r.jiraEstimate == null) risks.push('Без оцінки');
