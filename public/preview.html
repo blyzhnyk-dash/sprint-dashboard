@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light">
+<title>Прев’ю нового звіту · Sprint Dashboard</title>
+<style>
+:root{
+ --bg:#f4f6f9;--card:#fff;--ink:#152a3e;--sub:#62778b;--faint:#94a3b2;--line:#e3e9ef;
+ --released:#1f7a5c;--devdone:#7cc3a0;--progress:#e6a23c;--todo:#d5dde5;--hold:#b9774a;--cancel:#c9ced4;
+ --risk:#c2473a;--riskbg:#fdf0ee;--late:#5b6fd1;--latebg:#eef0fc;--adhoc:#a36a1f;--adhocbg:#fff5e6;
+ --accent:#116c59;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#2a6fb0;text-decoration:none}a:hover{text-decoration:underline}
+button{font:inherit;cursor:pointer}
+.hidden{display:none!important}
+/* auth */
+#gate{min-height:100vh;display:grid;place-items:center;padding:20px}
+.gate-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;max-width:460px;box-shadow:0 20px 60px #1a3a4a14}
+.gate-card h1{margin:0 0 8px;font-size:21px}.gate-card p{color:var(--sub)}
+.btn{border:1px solid #d6e0e8;background:#fff;color:#34506a;border-radius:9px;padding:8px 12px;font-weight:650;font-size:12px}
+.btn:hover{background:#f2f7fa}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+/* layout */
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{max-width:1440px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.badge-preview{background:#fff4d8;color:#8a5a00;border:1px solid #f1dba4;border-radius:999px;padding:3px 10px;font-size:11px;font-weight:750}
+.title{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.meta{color:var(--sub);font-size:12px}
+.spacer{flex:1}
+.tabs{max-width:1440px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto}
+.tab{border:0;background:none;padding:10px 14px 11px;color:#6b7f92;font-weight:700;border-bottom:3px solid transparent;white-space:nowrap}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent)}
+.tab .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px}
+main{max-width:1440px;margin:0 auto;padding:20px 24px 60px}
+h2{font-size:20px;margin:6px 0 4px;letter-spacing:-.02em}
+.lead{color:var(--sub);margin:0 0 16px;max-width:900px}
+/* status chips & bars */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:700;white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.g-released{background:#e3f3ec;color:#17694e}.g-released i{background:var(--released)}
+.g-devdone{background:#edf8f2;color:#2f7f5b}.g-devdone i{background:var(--devdone)}
+.g-progress{background:#fdf3e2;color:#996014}.g-progress i{background:var(--progress)}
+.g-todo{background:#eef2f6;color:#5d7083}.g-todo i{background:#a9b6c3}
+.g-hold{background:#f8ece4;color:#8f5532}.g-hold i{background:var(--hold)}
+.g-cancel{background:#f1f2f4;color:#8a949e}.g-cancel i{background:var(--cancel)}
+.bar{display:flex;height:9px;border-radius:9px;overflow:hidden;background:var(--todo);min-width:80px}
+.bar span{height:100%}
+.b-earlier{background:#0f4f3b}.b-released{background:var(--released)}.b-devdone{background:var(--devdone)}.b-progress{background:var(--progress)}.b-hold{background:var(--hold)}.b-todo{background:var(--todo)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--sub);font-size:11px;margin:4px 0 14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+/* overview table */
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{border-collapse:collapse;width:100%}
+th{background:#f7f9fb;color:#8394a5;font-size:10px;text-transform:uppercase;letter-spacing:.07em;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #eef2f5;vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#fafcfd}
+.light{width:12px;height:12px;border-radius:50%;display:inline-block;margin-right:8px;vertical-align:-1px}
+.l-green{background:#2c9a6e}.l-amber{background:#e6a23c}.l-red{background:#d0503f}.l-gray{background:#c4ccd4}
+.rel{min-width:170px}.rel .nums{font-size:11px;color:var(--sub);margin-top:5px;white-space:nowrap}.rel .nums b{color:var(--ink)}
+.num{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}.num small{font-weight:500;color:var(--faint);font-size:11px;margin-left:3px}
+.pill-n{display:inline-block;min-width:24px;text-align:center;border-radius:7px;padding:3px 8px;font-weight:800}
+.pill-risk{background:var(--riskbg);color:var(--risk)}.pill-late{background:var(--latebg);color:var(--late)}.pill-zero{background:#f1f4f7;color:#9aa8b5}
+/* team cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:13px 14px}
+.card h4{margin:0 0 6px;font-size:11px;color:var(--sub);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+.card .big{font-size:24px;font-weight:820;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.card .big small{font-size:12px;color:var(--faint);font-weight:600;letter-spacing:0;margin-left:4px}
+.card .sub{font-size:11px;color:var(--sub);margin-top:6px}
+.card.risk{border-color:#f1c9c2;background:#fffafa}.card.risk .big{color:var(--risk)}
+.card.late .big{color:var(--late)}.card.adhoc .big{color:var(--adhoc)}
+/* toolbar */
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 12px}
+.fchip{border:1px solid #d9e2ea;background:#fff;border-radius:999px;padding:6px 12px;font-weight:700;font-size:12px;color:#4d6478}
+.fchip.on{background:#14324a;border-color:#14324a;color:#fff}
+.search{border:1px solid #d9e2ea;border-radius:9px;padding:8px 11px;min-width:280px;font:inherit}
+/* tasks */
+.grp td{background:#eef5f2;color:#1d5f4e;font-weight:850;font-size:11px;letter-spacing:.09em;text-transform:uppercase;padding:13px 12px 9px;border-top:2px solid #cfe4dc}
+.grp.adhoc td{background:#fff7ea;color:var(--adhoc);border-top-color:#f1dfba}
+.grp.muted td{background:#f6f8fa;color:#8797a6;border-top-color:#e3e8ee}
+.grp a{text-transform:none;letter-spacing:0;font-weight:700;margin-left:8px}
+.sub-h td{background:#fbfcfd;color:#8495a4;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:9px 12px 6px}
+.task .name{font-weight:650;color:#233d55}
+.task .key{font-size:11px;font-weight:750;margin-right:8px}
+.task .tags{margin-top:4px;display:flex;gap:5px;flex-wrap:wrap}
+.tag{font-size:10px;font-weight:750;border-radius:6px;padding:2px 6px}
+.t-risk{background:var(--riskbg);color:var(--risk)}.t-late{background:var(--latebg);color:var(--late)}.t-adhoc{background:var(--adhocbg);color:var(--adhoc)}.t-info{background:#eef3f8;color:#5a7087}.t-earlier{background:#e6f0ec;color:#1f6650}
+.prog{display:flex;align-items:center;gap:9px}.prog .lbl{font-size:11px;color:var(--sub);white-space:nowrap;min-width:52px}
+.h{white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}.h.na{color:var(--faint)}
+.exp{border:1px solid #dbe4ea;background:#fff;border-radius:6px;width:22px;height:22px;line-height:1;margin-right:8px;color:#557385}
+.kids td{background:#fbfcfd;padding:0}
+.kids .in{border-left:3px solid #b9dccd;margin-left:38px;padding:8px 14px 12px}
+.kid{display:grid;grid-template-columns:minmax(200px,1fr) 150px 70px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed #e8edf1;font-size:12px}
+.kid:last-child{border-bottom:0}.kid .k{font-size:11px;color:var(--faint)}
+.note-earlier{font-size:11px;color:#3f7a64;margin-top:6px}
+.empty{padding:28px;text-align:center;color:var(--sub)}
+.dq h3{font-size:14px;margin:18px 0 8px}.dq li{margin:3px 0}
+.explain{background:#fff;border:1px dashed #cdd9e2;border-radius:12px;padding:12px 14px;margin:0 0 16px;color:#4d6478;font-size:12px}
+.explain b{color:var(--ink)}
+@media(max-width:800px){.top-in,.tabs,main{padding-left:12px;padding-right:12px}.search{min-width:0;width:100%}}
+</style>
+</head>
+<body>
+<section id="gate"><div class="gate-card"><h1>Прев’ю нового звіту</h1><p id="gateMsg">Увійдіть через корпоративний Google-акаунт.</p><button class="btn primary" id="signIn">Увійти через Google</button></div></section>
+<div id="app" class="hidden">
+ <div class="top">
+  <div class="top-in">
+   <span class="badge-preview">ПРЕВ’Ю · не впливає на основний звіт</span>
+   <span class="title" id="title">Sprint</span>
+   <span class="meta" id="meta"></span>
+   <span class="spacer"></span>
+   <a class="btn" href="/">← Поточний звіт</a>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+ </div>
+ <main id="main"></main>
+</div>
+<script src="firebase-config.js"></script>
+<script type="module" src="preview.js"></script>
+</body>
+</html>
