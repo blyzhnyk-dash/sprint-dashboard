@@ -68,16 +68,16 @@ function enrich(r) {
     if (withEst.length) doneH = withEst.filter(thisSprint).reduce((s, l) => s + l.jiraEstimate, 0);
     else if (r.jiraEstimate != null) doneH = r.jiraEstimate * leaves.filter(thisSprint).length / n;
   } else if (r.jiraEstimate != null) doneH = thisSprint(leaves[0] || {}) ? r.jiraEstimate : 0;
-  const release = !!r.release || String(r.section || '').startsWith('Релиз');
-  const earlierOnly = !release && leaves.length > 0 && cnt.earlier === leaves.length;
+  const isRel = !!r.release || String(r.section || '').startsWith('Релиз');
+  const earlierOnly = !isRel && leaves.length > 0 && cnt.earlier === leaves.length;
   const risks = [];
-  if (release) {
+  if (isRel) {
     if (r.inSprint === false) risks.push('Не в спринті');
     if (!started) risks.push('Не розпочато');
     if (r.jiraEstimate == null) risks.push('Без оцінки');
     if (cnt.hold) risks.push('Hold');
   }
-  return { ...r, leaves, cnt, n: leaves.length, ready, devReady, released, started, doneH, release, earlierOnly, risks, adhoc: r._cat === 'adHoc', late: !!r.addedLater };
+  return { ...r, leaves, cnt, n: leaves.length, ready, devReady, released, started, doneH, isRel, earlierOnly, risks, adhoc: r._cat === 'adHoc', late: !!r.addedLater };
 }
 
 // ---- Rendering helpers ------------------------------------------------------------------
@@ -98,9 +98,8 @@ function releaseCell(list) {
 }
 function teamStats(team) {
   const tr = rows.filter(r => r.team === team);
-  const rel = c => tr.filter(r => r.release && r.release === c || (c === 'PO' && r.section === 'Релиз · Задачи PO' && r.release !== 'Must'));
   const visible = tr.filter(r => !r.earlierOnly);
-  const plan = visible.filter(r => !r.release && !r.adhoc);
+  const plan = visible.filter(r => !r.isRel && !r.adhoc);
   const adhoc = visible.filter(r => r.adhoc);
   const est = list => list.reduce((s, r) => s + (r.jiraEstimate || 0), 0);
   const totalH = est(visible);
@@ -108,7 +107,7 @@ function teamStats(team) {
   let light = 'gray';
   if (must.length) light = must.some(r => r.risks.includes('Не в спринті') || r.risks.includes('Не розпочато')) ? 'red' : must.every(r => r.devReady) ? 'green' : 'amber';
   return { tr, visible, must, should: tr.filter(r => r.release === 'Should'), could: tr.filter(r => r.release === 'Could'), plan, adhoc,
-    adhocH: est(adhoc), totalH, late: visible.filter(r => r.late), risks: visible.filter(r => r.risks.length), light, rel };
+    adhocH: est(adhoc), totalH, late: visible.filter(r => r.late), risks: visible.filter(r => r.risks.length), light };
 }
 
 // ---- Views -------------------------------------------------------------------------------
@@ -184,7 +183,7 @@ function renderTeam(team) {
    <input class="search" id="q" placeholder="Пошук за назвою або ключем Jira" value="${esc(view.q)}"><span class="spacer"></span><button class="btn" id="copyLink">🔗 Посилання на команду</button></div>`;
 
   const groups = [
-    ['Реліз ' + S.release, 'grp', s.visible.filter(r => r.release), r => SECTION_UK[r.section] || r.release],
+    ['Реліз ' + S.release, 'grp', s.visible.filter(r => r.isRel), r => SECTION_UK[r.section] || r.release],
     ['Планові задачі спринту', 'grp', s.plan, r => SECTION_UK[r.section] || r.section],
     ['Позапланова робота / ad-hoc', 'grp adhoc', s.adhoc, () => null],
   ];
