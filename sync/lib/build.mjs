@@ -136,6 +136,14 @@ export function buildRows(cfg, ctx) {
     return list;
   };
 
+  // 2b. A task with several parents is shown once: release beats plan (Must > Should > Could > PO),
+  //     story beats loose task, then the first parent by key.
+  const RANK = { Must: 0, Should: 1, Could: 2, PO: 3, Unclear: 4 };
+  const rank = topKey => { const p = planByKey.get(topKey), t = get(topKey); return (p ? RANK[p.category] ?? 4 : 10) + (t && H.isStory(t) ? 0 : 0.5); };
+  const childOwner = new Map();
+  const tops = [...rowsByKey.keys()].filter(get).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'en', { numeric: true }));
+  for (const k of tops) for (const c of childrenOf(get(k))) if (!childOwner.has(c)) childOwner.set(c, k);
+
   // 3. Materialize rows.
   const records = [], adHoc = [], unassigned = [], offBoard = [];
   const boardKeys = ctx.boardKeys || new Map();
@@ -144,7 +152,7 @@ export function buildRows(cfg, ctx) {
     const top = get(topKey);
     if (!top) continue;
     const plan = planByKey.get(topKey);
-    const childKeys = childrenOf(top);
+    const childKeys = childrenOf(top).filter(k => childOwner.get(k) === top.key);
     const children = childKeys.map(k => get(k));
     const ownTeam = H.teamOf(top) || children.map(H.teamOf).find(Boolean) || null;
     const teamId = plan?.teamId || ownTeam;

@@ -157,3 +157,19 @@ test('rows must be on the team board (story via its sprint tasks); plan and ad-h
   assert.deepEqual(res.adHoc.map(r => r.key), ['PC-4']);
   assert.deepEqual(res.offBoard.map(r => r.key), ['PC-3']);
 });
+
+test('task with two parents is shown once, release wins over plan', () => {
+  const list = [
+    raw('PC-10', { type: 'Story', team: PAY, links: [gantt('inwardIssue', 'PC-12')] }),  // plan story
+    raw('PC-11', { type: 'Story', team: PAY, links: [gantt('inwardIssue', 'PC-12'), gantt('inwardIssue', 'PC-13')] }), // Could story
+    raw('PC-12', { team: PAY, est: 2, links: [gantt('outwardIssue', 'PC-10'), gantt('outwardIssue', 'PC-11')] }),
+    raw('PC-13', { team: PAY, est: 1, links: [gantt('outwardIssue', 'PC-11')] }),
+    raw('PC-14', { type: 'Story', team: PAY, links: [gantt('inwardIssue', 'PC-13')] }),  // second plan story sharing PC-13
+  ];
+  const iss = new Map(list.map(r => [r.key, normalize(r, cfg)]));
+  const res = buildRows(cfg, { issues: iss, sprintKeys: new Set(list.map(r => r.key)),
+    plans: new Map([['payments', { items: [{ key: 'PC-11', category: 'Could' }] }]]), history: new Map(), period: 'current', sprintStart });
+  const kids = Object.fromEntries(res.records.map(r => [r.key, r.children.map(c => c.key)]));
+  assert.deepEqual(kids, { 'PC-11': ['PC-12', 'PC-13'], 'PC-10': [], 'PC-14': [] });
+  assert.equal(res.records.find(r => r.key === 'PC-11').jiraEstimate, 3);
+});
