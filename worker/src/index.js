@@ -52,8 +52,8 @@ export default {
     const token = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
     let user;
     try { user = await verifyFirebaseToken(token, env.FIREBASE_PROJECT_ID); }
-    catch { return json({ error: 'Войдите в дашборд заново' }, 401, cors); }
-    if (!(await isInvited(token, env.FIREBASE_PROJECT_ID))) return json({ error: 'Нет доступа к отчёту' }, 403, cors);
+    catch { return json({ error: 'Увійдіть у дашборд заново' }, 401, cors); }
+    if (!(await isInvited(token, env.FIREBASE_PROJECT_ID))) return json({ error: 'Немає доступу до звіту' }, 403, cors);
 
     let body = {};
     try { body = await request.json(); } catch {}
@@ -71,7 +71,7 @@ export default {
     });
     if (gh.status !== 204) {
       const text = await gh.text();
-      return json({ error: `GitHub не запустил синхронизацию (HTTP ${gh.status})`, detail: text.slice(0, 300) }, 502, cors);
+      return json({ error: `GitHub не запустив синхронізацію (HTTP ${gh.status})`, detail: text.slice(0, 300) }, 502, cors);
     }
     return json({ ok: true, requestedBy: user.email }, 202, cors);
   },

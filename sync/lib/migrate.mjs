@@ -105,9 +105,9 @@ export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149' } =
 
   patch.history.push({
     at: new Date().toISOString(),
-    by: 'синхронизация',
+    by: 'синхронізація',
     action: 'migrate',
-    target: 'Перенос правок из архива «Sprint 148 → 149 (снимок 30.11)»',
+    target: 'Перенесення правок з архіву «Sprint 148 → 149 (знімок 30.11)»',
     before: null,
     after: { moved: report.moved.length, merged: report.merged.length, keptManual: report.keptManual.length, dropped: report.dropped.length, redundant: report.redundant.length },
   });

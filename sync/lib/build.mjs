@@ -114,12 +114,12 @@ export function buildRows(cfg, ctx) {
   // 2. Release plan: planned keys always get their own row in the planning team.
   const planByKey = new Map();
   for (const [teamId, plan] of plans) for (const it of plan.items || []) {
-    if (planByKey.has(it.key)) { warnings.push(`${it.key} есть в плане двух команд (${planByKey.get(it.key).teamId}, ${teamId})`); continue; }
+    if (planByKey.has(it.key)) { warnings.push(`${it.key} є в плані двох команд (${planByKey.get(it.key).teamId}, ${teamId})`); continue; }
     planByKey.set(it.key, { ...it, teamId });
   }
   for (const key of planByKey.keys()) {
     if (isHidden(issues.get(key))) continue;
-    if (!get(key)) { warnings.push(`${key} из плана релиза не найден в Jira или нет доступа`); continue; }
+    if (!get(key)) { warnings.push(`${key} з плану релізу не знайдено в Jira або немає доступу`); continue; }
     if (!rowsByKey.has(key)) rowsByKey.set(key, { topKey: key, viaChildren: [] });
   }
 

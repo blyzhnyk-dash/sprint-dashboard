@@ -1,7 +1,7 @@
 // Minimal Jira Cloud REST client (basic auth: email + API token).
 export class Jira {
   constructor({ baseUrl, email, token, log = console.log }) {
-    if (!email || !token) throw new Error('JIRA_EMAIL и JIRA_API_TOKEN не заданы в секретах GitHub.');
+    if (!email || !token) throw new Error('JIRA_EMAIL і JIRA_API_TOKEN не задано в секретах GitHub.');
     this.baseUrl = baseUrl.replace(/\/$/, '');
     this.auth = 'Basic ' + Buffer.from(`${email}:${token}`).toString('base64');
     this.log = log;
@@ -22,7 +22,7 @@ export class Jira {
         body: body ? JSON.stringify(body) : undefined,
       });
       if (res.status === 429 || res.status >= 500) {
-        if (attempt >= 4) throw new Error(`Jira ${method} ${path}: HTTP ${res.status} после ${attempt} попыток`);
+        if (attempt >= 4) throw new Error(`Jira ${method} ${path}: HTTP ${res.status} після ${attempt} спроб`);
         const wait = Number(res.headers.get('retry-after')) * 1000 || 1500 * attempt;
         this.log(`  Jira ответила ${res.status}, повтор через ${wait} мс`);
         await new Promise(r => setTimeout(r, wait));
@@ -32,7 +32,7 @@ export class Jira {
       if (!res.ok) {
         let msg = text.slice(0, 400);
         try { const j = JSON.parse(text); msg = (j.errorMessages || []).concat(Object.values(j.errors || {})).join('; ') || msg; } catch {}
-        if (res.status === 401) msg = 'неверный email или API-токен Jira (401). ' + msg;
+        if (res.status === 401) msg = 'невірний email або API-токен Jira (401). ' + msg;
         throw new Error(`Jira ${method} ${path}: HTTP ${res.status}: ${msg}`);
       }
       return text ? JSON.parse(text) : null;

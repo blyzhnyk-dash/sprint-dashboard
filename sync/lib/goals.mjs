@@ -77,7 +77,7 @@ export function parsePlan(lines) {
     for (const key of keys) {
       if (seen.has(key)) continue;
       seen.add(key);
-      if (!category) warnings.push(`${key}: стоит до первого заголовка Must/Should/Could — отнесено к «под вопросом»`);
+      if (!category) warnings.push(`${key}: стоїть до першого заголовка Must/Should/Could — віднесено до «під питанням»`);
       const note = [subheading, rest].filter(Boolean).join(' · ');
       items.push({ key, category: category || 'Unclear', note: note || null, uncertain: !category || /під питанням|под вопросом|\?/i.test(rest) });
     }

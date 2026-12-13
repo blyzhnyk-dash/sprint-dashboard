@@ -18,7 +18,7 @@ async function firestore() {
   if (db) return db;
   const admin = await import('firebase-admin');
   const sa = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT || 'null');
-  if (!sa) throw new Error('Секрет FIREBASE_SERVICE_ACCOUNT не задан в GitHub.');
+  if (!sa) throw new Error('Секрет FIREBASE_SERVICE_ACCOUNT не задано в GitHub.');
   const app = admin.default.initializeApp({ credential: admin.default.credential.cert(sa), projectId: cfg.firebaseProjectId });
   db = admin.default.firestore(app);
   FieldValue = admin.default.firestore.FieldValue;
@@ -49,7 +49,7 @@ async function main() {
   const current = wanted
     ? main.find(s => sprintNumber(s, cfg.mainBoard.sprintPattern) === wanted)
     : main.filter(s => s.state === 'active').sort((a, b) => sprintNumber(b, cfg.mainBoard.sprintPattern) - sprintNumber(a, cfg.mainBoard.sprintPattern))[0];
-  if (!current) throw new Error(wanted ? `Спринт All Sprint ${wanted} не найден на доске ${cfg.mainBoard.id}` : 'Нет активного спринта All Sprint');
+  if (!current) throw new Error(wanted ? `Спринт All Sprint ${wanted} не знайдено на дошці ${cfg.mainBoard.id}` : 'Немає активного спринту All Sprint');
   const n = sprintNumber(current, cfg.mainBoard.sprintPattern);
   const next = main.find(s => sprintNumber(s, cfg.mainBoard.sprintPattern) === n + 1) || null;
   const webFor = (s, fallbackAfter) => {
@@ -87,12 +87,12 @@ async function main() {
   const loadPlans = async (rel, sprintNo) => {
     let plans = new Map();
     try { plans = await loadReleaseGoals(jira, cfg, rel, log); }
-    catch (e) { warnings.push(`Не удалось прочитать цели релиза ${rel}: ${e.message}`); log('  ! ' + e.message); }
+    catch (e) { warnings.push(`Не вдалося прочитати цілі релізу ${rel}: ${e.message}`); log('  ! ' + e.message); }
     for (const [teamId, byTeam] of Object.entries(cfg.manualPlans || {})) {
       const manual = byTeam[String(sprintNo)];
       if (!manual) continue;
-      const items = Object.entries(manual).flatMap(([category, keys]) => keys.map(key => ({ key, category, note: 'план из config.json', uncertain: false })));
-      plans.set(teamId, { goal: { name: `${cfg.teams[teamId].title}: ручной план`, key: null, url: null }, items, warnings: [] });
+      const items = Object.entries(manual).flatMap(([category, keys]) => keys.map(key => ({ key, category, note: 'план із config.json', uncertain: false })));
+      plans.set(teamId, { goal: { name: `${cfg.teams[teamId].title}: ручний план`, key: null, url: null }, items, warnings: [] });
     }
     for (const [teamId, p] of plans) for (const w of p.warnings || []) warnings.push(`${cfg.teams[teamId].title}: ${w}`);
     return plans;
@@ -125,7 +125,7 @@ async function main() {
       const b = cfg.teams[t].boardId, s = cfg.teams[t].board === 'web' ? webS : mainS;
       if (!b || !s) continue;
       try { out.set(t, await jira.boardIssueKeys(b, `sprint = ${s.id}`)); }
-      catch (e) { warnings.push(`Доска ${cfg.teams[t].title} (${b}) недоступна, фильтр по доске для команды не применён: ${e.message}`); }
+      catch (e) { warnings.push(`Дошка ${cfg.teams[t].title} (${b}) недоступна, фільтр за дошкою для команди не застосовано: ${e.message}`); }
     }
     return out;
   };
@@ -145,7 +145,7 @@ async function main() {
   const startOf = (mainS, webS) => new Map(cfg.teamOrder.map(t => [t, (cfg.teams[t].board === 'web' ? webS?.startDate : mainS?.startDate) || null]));
   const cur = buildRows(cfg, { issues, sprintKeys: curKeys, plans, history, period: 'current', sprintStart: startOf(current, webCurrent), boardKeys: curBoards });
   const nxt = next ? buildRows(cfg, { issues, sprintKeys: nextKeys, plans: nextPlans, history, period: 'next', sprintStart: startOf(next, webNext), boardKeys: nextBoards }) : { records: [], adHoc: [], unassigned: [], offBoard: [], warnings: [] };
-  warnings.push(...cur.warnings, ...nxt.warnings.map(w => 'след. спринт: ' + w));
+  warnings.push(...cur.warnings, ...nxt.warnings.map(w => 'наст. спринт: ' + w));
 
   const teamSprint = (mainS, webS) => Object.fromEntries(cfg.teamOrder.map(t => [t, (cfg.teams[t].board === 'web' ? webS?.name : mainS?.name) || '—']));
   const planMeta = p => Object.fromEntries([...p].map(([t, x]) => [t, { goal: x.goal, count: x.items.length }]));
@@ -181,7 +181,7 @@ async function main() {
     const r = cur.records.filter(x => x.team === t), a = cur.adHoc.filter(x => x.team === t);
     log(`   ${cfg.teams[t].title.padEnd(18)} релиз ${r.filter(x => x.release).length}, план ${r.filter(x => !x.release).length}, ad-hoc ${a.length}`);
   }
-  if (size > 950_000) throw new Error(`Снимок слишком большой для Firestore (${Math.round(size / 1024)} КБ)`);
+  if (size > 950_000) throw new Error(`Знімок завеликий для Firestore (${Math.round(size / 1024)} КБ)`);
 
   const reportId = `sprint-${n}`;
   if (DRY) {
@@ -212,7 +212,7 @@ async function main() {
     }
     await ref.set({ patch, revision: 0, ...(exists ? {} : { createdAt: FieldValue.serverTimestamp() }), updatedAt: FieldValue.serverTimestamp(), updatedBy: 'синхронизация' }, { merge: true });
   }
-  const title = `Sprint ${n} · релиз ${release}`;
+  const title = `Sprint ${n} · реліз ${release}`;
   await ref.set({ meta: { title, sprint: n, release, snapshotGenerated: generated, warnings: warnings.length } }, { merge: true });
 
   const indexRef = d.doc('reports/index');
@@ -220,7 +220,7 @@ async function main() {
   const list = (index.reports || []).filter(r => r.id !== reportId && r.id !== 'current');
   list.push({ id: reportId, title, sprint: n, release, generated });
   list.sort((a, b) => b.sprint - a.sprint);
-  list.push({ id: 'current', title: 'Архив: Sprint 148 → 149 (снимок 30.11)', sprint: 148, archive: true });
+  list.push({ id: 'current', title: 'Архів: Sprint 148 → 149 (знімок 30.11)', sprint: 148, archive: true });
   await indexRef.set({ reports: list, latest: reportId }, { merge: true });
   await setSyncState({
     state: 'ok', startedAt: started.toISOString(), finishedAt: new Date().toISOString(), report: reportId,
