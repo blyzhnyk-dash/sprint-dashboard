@@ -65,8 +65,9 @@ function enrich(r) {
   let doneH = null;
   if (r.children?.length) {
     const withEst = leaves.filter(l => l.jiraEstimate != null);
-    if (withEst.length) doneH = withEst.filter(thisSprint).reduce((s, l) => s + l.jiraEstimate, 0);
-    else if (r.jiraEstimate != null) doneH = r.jiraEstimate * leaves.filter(thisSprint).length / n;
+    // Story with its own estimate: split it by the share of tasks closed in this sprint (as in the main report).
+    if (r.jiraEstimate != null && !r.estimateFromChildren) doneH = r.jiraEstimate * leaves.filter(thisSprint).length / n;
+    else if (withEst.length) doneH = withEst.filter(thisSprint).reduce((s, l) => s + l.jiraEstimate, 0);
   } else if (r.jiraEstimate != null) doneH = thisSprint(leaves[0] || {}) ? r.jiraEstimate : 0;
   const isRel = !!r.release || String(r.section || '').startsWith('Релиз');
   const earlierOnly = !isRel && leaves.length > 0 && cnt.earlier === leaves.length;
