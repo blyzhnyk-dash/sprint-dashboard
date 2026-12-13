@@ -65,6 +65,19 @@ export class Jira {
     return out;
   }
 
+  /** Keys of issues shown on an agile board (its own filter) that also match the JQL. */
+  async boardIssueKeys(boardId, jql) {
+    const keys = new Set();
+    let startAt = 0;
+    for (;;) {
+      const page = await this.request(`/rest/agile/1.0/board/${boardId}/issue?jql=${encodeURIComponent(jql)}&fields=key&startAt=${startAt}&maxResults=100`);
+      for (const i of page.issues || []) keys.add(i.key);
+      startAt += (page.issues || []).length;
+      if (!page.issues?.length || startAt >= (page.total ?? 0)) break;
+    }
+    return keys;
+  }
+
   /** Sprints of an agile board in the given states. */
   async boardSprints(boardId, states = 'active,future,closed') {
     const out = [];

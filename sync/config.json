@@ -23,33 +23,39 @@
     "products": {
       "title": "Team Products",
       "jiraTeamId": "078f7bbe-85cc-40c7-b55c-4283df83f577",
-      "goalPattern": "products"
+      "goalPattern": "products",
+      "boardId": 386
     },
     "payments": {
       "title": "Team Payments",
       "jiraTeamId": "2c9575da-c74a-4d69-bdef-d598588cb7e3",
-      "goalPattern": "payment"
+      "goalPattern": "payment",
+      "boardId": 75
     },
     "onboarding": {
       "title": "Team Onboarding",
       "jiraTeamId": "907b70de-6b72-4fbe-936d-bd2e29e7e8d9",
-      "goalPattern": "onboarding"
+      "goalPattern": "onboarding",
+      "boardId": 353
     },
     "ux": {
       "title": "Team UX",
       "jiraTeamId": "d590d01a-94c1-4c4a-ad3d-599b9abacc6a",
-      "goalPattern": "user-experience"
+      "goalPattern": "user-experience",
+      "boardId": 320
     },
     "credit": {
       "title": "Team Credit Cards",
       "jiraTeamId": "575c25b8-455e-452b-939b-a1167a1c442a",
-      "goalPattern": "credit"
+      "goalPattern": "credit",
+      "boardId": 74
     },
     "web": {
       "title": "Team WEB",
       "jiraTeamId": "f047c02f-3f5f-4cd1-b527-40ccf4885e8e",
       "goalPattern": null,
-      "board": "web"
+      "board": "web",
+      "boardId": 287
     }
   },
   "teamOrder": [
@@ -111,6 +117,8 @@
         "AQA Task"
       ],
       "comment": "Не разработка (BA, маркетинг, AQA) и эпики: не показывать нигде — ни строкой, ни внутри Story, ни в ad-hoc. Корень отчёта — Story."
-    }
+    },
+    "requireTeamBoard": true,
+    "requireTeamBoardComment": "Строка попадает в отчёт, только если задача (или её подзадача из спринта) есть на доске своей команды. План релиза и ad-hoc — всегда."
   }
 }

@@ -137,7 +137,8 @@ export function buildRows(cfg, ctx) {
   };
 
   // 3. Materialize rows.
-  const records = [], adHoc = [], unassigned = [];
+  const records = [], adHoc = [], unassigned = [], offBoard = [];
+  const boardKeys = ctx.boardKeys || new Map();
   for (const { topKey } of rowsByKey.values()) {
     if (childKeysInRows.has(topKey) && !planByKey.has(topKey)) continue;
     const top = get(topKey);
@@ -197,6 +198,12 @@ export function buildRows(cfg, ctx) {
       ...(period === 'next' ? { period: 'next', planned: estimate } : {}),
     };
     if (!plan && excluded(top, row)) continue;
+    // Only work that is on the team's own board (not just on the shared All Board).
+    const board = boardKeys.get(teamId);
+    if (!plan && !H.isAdHoc(top) && board && !board.has(top.key) && !kids.some(k => k.inSprint !== false && board.has(k.key))) {
+      offBoard.push({ team: teamId, key: top.key, name: top.name, status: top.status });
+      continue;
+    }
     if (!plan && H.isAdHoc(top)) adHoc.push(row); else records.push(row);
   }
 
@@ -207,7 +214,7 @@ export function buildRows(cfg, ctx) {
     SECTION_ORDER.indexOf(a.section) - SECTION_ORDER.indexOf(b.section) ||
     (a.release ? planOrder(planByKey, a.key) - planOrder(planByKey, b.key) : 0) ||
     a.key.localeCompare(b.key, 'en', { numeric: true }));
-  return { records: sortRows(records), adHoc: sortRows(adHoc), unassigned, warnings };
+  return { records: sortRows(records), adHoc: sortRows(adHoc), unassigned, offBoard: offBoard.filter(r => !childKeysInRows.has(r.key)), warnings };
 }
 
 function planOrder(planByKey, key) {

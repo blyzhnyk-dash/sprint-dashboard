@@ -139,3 +139,21 @@ test('BA idea -> stories -> dev tasks; epic above stories is not a row', () => {
   assert.deepEqual(res.records.map(r => [r.key, r.section, r.children.map(c => c.key)]),
     [['CB-20885', 'План · Story', ['CB-20896']], ['CB-19011', 'План · Технические задачи', []], ['CB-30000', 'План · Технические задачи', []]]);
 });
+
+test('rows must be on the team board (story via its sprint tasks); plan and ad-hoc always kept', () => {
+  const list = [
+    raw('PC-1', { type: 'Story', team: PAY, links: [gantt('inwardIssue', 'PC-2')] }), // story not in sprint, child on board
+    raw('PC-2', { team: PAY, links: [gantt('outwardIssue', 'PC-1')] }),
+    raw('PC-3', { team: PAY }),                       // self-assigned, not on board -> removed
+    raw('PC-4', { team: PAY, labels: ['ad-hoc'] }),   // ad-hoc, not on board -> kept
+    raw('PC-5', { team: PAY }),                       // planned, not on board -> kept
+    raw('PC-6', { team: PAY }),                       // on board
+  ];
+  const iss = new Map(list.map(r => [r.key, normalize(r, cfg)]));
+  const res = buildRows(cfg, { issues: iss, sprintKeys: new Set(['PC-2', 'PC-3', 'PC-4', 'PC-5', 'PC-6']),
+    plans: new Map([['payments', { items: [{ key: 'PC-5', category: 'Should' }] }]]), history: new Map(), period: 'current', sprintStart,
+    boardKeys: new Map([['payments', new Set(['PC-2', 'PC-6'])]]) });
+  assert.deepEqual(res.records.map(r => r.key).sort(), ['PC-1', 'PC-5', 'PC-6']);
+  assert.deepEqual(res.adHoc.map(r => r.key), ['PC-4']);
+  assert.deepEqual(res.offBoard.map(r => r.key), ['PC-3']);
+});

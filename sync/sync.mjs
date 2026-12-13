@@ -117,6 +117,22 @@ async function main() {
     log(`  проход ${pass + 1}: догружено ${missing.length}`);
   }
 
+  // ---- Team boards ----------------------------------------------------------------
+  const boardsFor = async (mainS, webS) => {
+    const out = new Map();
+    if (!cfg.scope?.requireTeamBoard) return out;
+    for (const t of cfg.teamOrder) {
+      const b = cfg.teams[t].boardId, s = cfg.teams[t].board === 'web' ? webS : mainS;
+      if (!b || !s) continue;
+      try { out.set(t, await jira.boardIssueKeys(b, `sprint = ${s.id}`)); }
+      catch (e) { warnings.push(`Доска ${cfg.teams[t].title} (${b}) недоступна, фильтр по доске для команды не применён: ${e.message}`); }
+    }
+    return out;
+  };
+  const curBoards = await boardsFor(current, webCurrent);
+  const nextBoards = next ? await boardsFor(next, webNext) : new Map();
+  log('  на досках команд: ' + [...curBoards].map(([t, s]) => `${t} ${s.size}`).join(', '));
+
   // ---- Status history ----------------------------------------------------------
   log('5/6 История статусов');
   const H = makeHelpers(cfg);
@@ -127,8 +143,8 @@ async function main() {
   // ---- Build ----------------------------------------------------------------------
   log('6/6 Сборка отчёта');
   const startOf = (mainS, webS) => new Map(cfg.teamOrder.map(t => [t, (cfg.teams[t].board === 'web' ? webS?.startDate : mainS?.startDate) || null]));
-  const cur = buildRows(cfg, { issues, sprintKeys: curKeys, plans, history, period: 'current', sprintStart: startOf(current, webCurrent) });
-  const nxt = next ? buildRows(cfg, { issues, sprintKeys: nextKeys, plans: nextPlans, history, period: 'next', sprintStart: startOf(next, webNext) }) : { records: [], adHoc: [], unassigned: [], warnings: [] };
+  const cur = buildRows(cfg, { issues, sprintKeys: curKeys, plans, history, period: 'current', sprintStart: startOf(current, webCurrent), boardKeys: curBoards });
+  const nxt = next ? buildRows(cfg, { issues, sprintKeys: nextKeys, plans: nextPlans, history, period: 'next', sprintStart: startOf(next, webNext), boardKeys: nextBoards }) : { records: [], adHoc: [], unassigned: [], offBoard: [], warnings: [] };
   warnings.push(...cur.warnings, ...nxt.warnings.map(w => 'след. спринт: ' + w));
 
   const teamSprint = (mainS, webS) => Object.fromEntries(cfg.teamOrder.map(t => [t, (cfg.teams[t].board === 'web' ? webS?.name : mainS?.name) || '—']));
@@ -153,10 +169,13 @@ async function main() {
     adHoc: cur.adHoc,
     nextPlan: [...nxt.records, ...nxt.adHoc.map(r => ({ ...r, category: 'nextPlanAdHoc' }))],
     unassigned: cur.unassigned,
+    offBoard: cur.offBoard,
     warnings,
     stats: { jiraCalls: jira.calls, issues: issues.size },
   };
   const size = Buffer.byteLength(JSON.stringify(snapshot));
+  const adhocOff = cur.adHoc.filter(r => curBoards.get(r.team) && !curBoards.get(r.team).has(r.key)).length;
+  log(`  убрано (нет на доске команды): ${cur.offBoard.length}; ad-hoc не на доске (оставлены): ${adhocOff}`);
   log(`  строк: ${cur.records.length} + ad-hoc ${cur.adHoc.length}; план следующего: ${snapshot.nextPlan.length}; без команды: ${cur.unassigned.length}; предупреждений: ${warnings.length}; размер ${Math.round(size / 1024)} КБ`);
   for (const t of cfg.teamOrder) {
     const r = cur.records.filter(x => x.team === t), a = cur.adHoc.filter(x => x.team === t);

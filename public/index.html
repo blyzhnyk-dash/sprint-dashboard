@@ -434,9 +434,9 @@ function applyV2Header(){if(!V2)return;
  const rb=document.querySelector('[data-view="results"]'),nb=document.querySelector('[data-view="next"]');if(rb)rb.textContent='Результаты Sprint '+n+' · релиз '+BASE.release;if(nb){nb.textContent=nn?'План Sprint '+nn+' · релиз '+BASE.nextRelease:'План следующего спринта';}
  const st=document.querySelector('.stamp');if(st)st.textContent='Jira · '+fmtDate(BASE.generated);
  const e=document.querySelector('#nextEmpty h3');if(e)e.textContent='План следующего спринта для команды не найден в Jira';const ep=document.querySelector('#nextEmpty p');if(ep)ep.textContent='Задачи появятся после того, как их поставят в следующий спринт и нажмут «Обновить из Jira».';
- const w=BASE.warnings||[],u=(BASE.unassigned||[]);const box=$('#syncWarnings');
- if(box&&(w.length||u.length)){box.hidden=false;box.querySelector('summary').textContent='Требует внимания: '+(w.length?w.length+' предупр. синхронизации':'')+(w.length&&u.length?' · ':'')+(u.length?u.length+' задач спринта без команды (поле Team пустое)':'');
-  box.querySelector('.syncwarn-body').innerHTML=(w.length?'<h4>Синхронизация</h4><ul>'+w.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>':'')+(u.length?'<h4>Без команды</h4><ul>'+u.map(x=>'<li>'+link(x.key)+' '+escape(x.name)+' · '+escape(x.status)+(x.adhoc?' · <b>ad-hoc</b>':'')+'</li>').join('')+'</ul>':'');}
+ const w=BASE.warnings||[],u=(BASE.unassigned||[]),o=(BASE.offBoard||[]);const box=$('#syncWarnings');
+ if(box&&(w.length||u.length||o.length)){box.hidden=false;box.querySelector('summary').textContent='Требует внимания: '+(w.length?w.length+' предупр. синхронизации':'')+(w.length&&u.length?' · ':'')+(u.length?u.length+' задач спринта без команды (поле Team пустое)':'')+(o.length?(w.length||u.length?' · ':'')+o.length+' убрано: нет на доске команды':'');
+  box.querySelector('.syncwarn-body').innerHTML=(w.length?'<h4>Синхронизация</h4><ul>'+w.map(x=>'<li>'+escape(x)+'</li>').join('')+'</ul>':'')+(u.length?'<h4>Без команды</h4><ul>'+u.map(x=>'<li>'+link(x.key)+' '+escape(x.name)+' · '+escape(x.status)+(x.adhoc?' · <b>ad-hoc</b>':'')+'</li>').join('')+'</ul>':'')+(o.length?'<h4>Убраны из отчёта: в спринте, но нет на доске своей команды</h4><ul>'+o.map(x=>'<li>'+escape(BASE.teams[x.team]||x.team)+': '+link(x.key)+' '+escape(x.name)+' · '+escape(x.status)+'</li>').join('')+'</ul>':'');}
 }
 applyV2Header();
 materialize();render();renderEditBar();
