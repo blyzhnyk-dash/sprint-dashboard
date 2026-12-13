@@ -173,3 +173,17 @@ test('task with two parents is shown once, release wins over plan', () => {
   assert.deepEqual(kids, { 'PC-11': ['PC-12', 'PC-13'], 'PC-10': [], 'PC-14': [] });
   assert.equal(res.records.find(r => r.key === 'PC-11').jiraEstimate, 3);
 });
+
+test('added during sprint: row flagged only when all its sprint items came late', () => {
+  const list = [
+    raw('PC-20', { type: 'Story', team: PAY, links: [gantt('inwardIssue', 'PC-21'), gantt('inwardIssue', 'PC-22')] }),
+    raw('PC-21', { team: PAY, links: [gantt('outwardIssue', 'PC-20')] }),
+    raw('PC-22', { team: PAY, links: [gantt('outwardIssue', 'PC-20')] }),
+    raw('PC-23', { team: PAY }),
+  ];
+  const iss = new Map(list.map(r => [r.key, normalize(r, cfg)]));
+  const addedAt = new Map([['PC-21', '2026-12-01T13:00:00Z'], ['PC-22', '2026-12-05T10:00:00Z'], ['PC-23', '2026-12-08T10:00:00Z']]);
+  const res = buildRows(cfg, { issues: iss, sprintKeys: new Set(['PC-21', 'PC-22', 'PC-23']), plans: new Map(), history: new Map(), period: 'current', sprintStart, addedAt });
+  assert.equal(res.records.find(r => r.key === 'PC-20').addedLater, undefined);
+  assert.equal(res.records.find(r => r.key === 'PC-23').addedLater, '2026-12-08T10:00:00Z');
+});

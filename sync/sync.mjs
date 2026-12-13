@@ -138,12 +138,21 @@ async function main() {
   const H = makeHelpers(cfg);
   const doneIssues = [...issues.values()].filter(H.isDone);
   const history = await jira.statusHistory(doneIssues);
+  // When sprint issues entered the current sprint (for "додано під час спринту").
+  let addedAt = new Map();
+  try {
+    const created = new Map([...issues.values()].map(i => [i.key, i.created]));
+    const main = await jira.sprintAddedAt([...curKeys].map(k => issues.get(k)).filter(Boolean), cfg.fields.sprint, current.id, created);
+    const webAdded = webCurrent ? await jira.sprintAddedAt([...curKeys].map(k => issues.get(k)).filter(i => i && i.sprints.some(s => s.id === webCurrent.id)), cfg.fields.sprint, webCurrent.id, created) : new Map();
+    addedAt = new Map([...main, ...webAdded]);
+    log(`  дата попадания в спринт: ${addedAt.size} задач`);
+  } catch (e) { warnings.push('Не вдалося визначити, коли задачі потрапили в спринт: ' + e.message); }
   log(`  история для ${history.size} из ${doneIssues.length} завершённых задач`);
 
   // ---- Build ----------------------------------------------------------------------
   log('6/6 Сборка отчёта');
   const startOf = (mainS, webS) => new Map(cfg.teamOrder.map(t => [t, (cfg.teams[t].board === 'web' ? webS?.startDate : mainS?.startDate) || null]));
-  const cur = buildRows(cfg, { issues, sprintKeys: curKeys, plans, history, period: 'current', sprintStart: startOf(current, webCurrent), boardKeys: curBoards });
+  const cur = buildRows(cfg, { issues, sprintKeys: curKeys, plans, history, period: 'current', sprintStart: startOf(current, webCurrent), boardKeys: curBoards, addedAt });
   const nxt = next ? buildRows(cfg, { issues, sprintKeys: nextKeys, plans: nextPlans, history, period: 'next', sprintStart: startOf(next, webNext), boardKeys: nextBoards }) : { records: [], adHoc: [], unassigned: [], offBoard: [], warnings: [] };
   warnings.push(...cur.warnings, ...nxt.warnings.map(w => 'наст. спринт: ' + w));
 

@@ -134,6 +134,35 @@ export class Jira {
     return result;
   }
 
+  /**
+   * When did each issue get into the given sprint? Map key -> ISO time.
+   * Uses Sprint field changes; an issue created straight into the sprint has no change -> creation time.
+   */
+  async sprintAddedAt(issues, sprintFieldId, sprintId, createdByKey) {
+    const byId = new Map(issues.map(i => [String(i.id), i.key]));
+    const sid = String(sprintId);
+    const has = v => String(v || '').split(',').map(x => x.trim()).includes(sid);
+    const out = new Map();
+    const consider = (key, at, it) => { if (has(it.to) && !has(it.from) && (!out.has(key) || at > out.get(key))) out.set(key, at); };
+    const ids = [...byId.keys()];
+    for (let i = 0; i < ids.length; i += 1000) {
+      let nextPageToken;
+      do {
+        const page = await this.request('/rest/api/3/changelog/bulkfetch', {
+          method: 'POST',
+          body: { issueIdsOrKeys: ids.slice(i, i + 1000), fieldIds: [sprintFieldId], maxResults: 10000, ...(nextPageToken ? { nextPageToken } : {}) },
+        });
+        for (const log of page.issueChangeLogs || []) {
+          const key = byId.get(String(log.issueId));
+          for (const h of log.changeHistories || []) for (const it of h.items || []) if (it.fieldId === sprintFieldId || it.field === 'Sprint') consider(key, new Date(h.created).toISOString(), it);
+        }
+        nextPageToken = page.nextPageToken;
+      } while (nextPageToken);
+    }
+    for (const [, key] of byId) if (!out.has(key) && createdByKey.get(key)) out.set(key, new Date(createdByKey.get(key)).toISOString());
+    return out;
+  }
+
   /** Atlassian platform GraphQL (Goals). */
   async graphql(query, variables) {
     const res = await this.request('/gateway/api/graphql', { method: 'POST', body: { query, variables } });

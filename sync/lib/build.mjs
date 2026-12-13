@@ -2,7 +2,7 @@
 
 export const ISSUE_FIELDS = [
   'summary', 'status', 'issuetype', 'labels', 'parent', 'issuelinks', 'subtasks',
-  'timetracking', 'fixVersions',
+  'timetracking', 'fixVersions', 'created',
 ];
 
 export const SECTION = {
@@ -45,6 +45,7 @@ export function normalize(raw, cfg) {
     ganttParents,
     ganttChildren,
     fixVersions: (f.fixVersions || []).map(v => v.name),
+    created: f.created || null,
   };
 }
 
@@ -124,6 +125,15 @@ export function buildRows(cfg, ctx) {
   }
 
   const childKeysInRows = new Set();
+  // "Додано під час спринту": every sprint item of the row entered the sprint more than a day after it started.
+  const addedAt = ctx.addedAt || new Map();
+  const addedInfo = (top, kids, start) => {
+    if (!start || !addedAt.size) return {};
+    const members = [top.key, ...kids.filter(k => k.inSprint !== false).map(k => k.key)].filter(k => sprintKeys.has(k) && addedAt.has(k));
+    if (!members.length) return {};
+    const first = members.map(k => addedAt.get(k)).sort()[0];
+    return new Date(first) - new Date(start) > 24 * 3600e3 ? { addedLater: first } : {};
+  };
   // Report scope filters (config.scope). Release-plan items are always shown.
   const scope = cfg.scope || {};
   const exTypes = new Set(scope.excludeIssueTypes || []), exProjects = new Set(scope.excludeProjects || []);
@@ -197,6 +207,7 @@ export function buildRows(cfg, ctx) {
       ...(top.estimate == null && estimate != null ? { estimateFromChildren: true } : {}),
       children: kids,
       reportBucket: bucketOf(top),
+      ...addedInfo(top, kids, start),
       progressScope: 'full-linked',
       ...(sprintKeys.has(top.key) || kids.some(k => k.inSprint !== false) ? {} : { inSprint: false }),
       ...(H.isAdHoc(top) ? { adhocLabel: true } : {}),
