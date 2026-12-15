@@ -318,13 +318,14 @@ function hoursSplit(r){
  if(!kids.length){const b=B(r.reportBucket||(r.isDone?'undated_done':'remaining'));if(!b)return out;out.tasks[b]++;if(E==null)out.noEst++;else out[b]+=E;return out}
  const ch=c=>toHours(c.jiraEstimate)??toHours(c.planned);
  for(const c of kids){const b=B(c.bucket);if(b)out.tasks[b]++;if(b&&ch(c)==null)out.noEst++}
- const known=kids.filter(c=>B(c.bucket)&&ch(c)!=null),sumKnown=known.reduce((n,c)=>n+ch(c),0);
- if(E!=null){
-  // Story/group estimate is the plan; split it by child hours when every child has them, else by child count.
+ const known=kids.filter(c=>B(c.bucket)&&ch(c)!=null);
+ // Same method as the "done in sprint" column (doneEstimate): story plan split by child count,
+ // or children's own hours when the plan itself is the sum of children.
+ const has=k=>Object.prototype.hasOwnProperty.call(patch.records[r._uid]||{},k);
+ const fromKids=E==null||(!!r.estimateFromChildren&&!has('jiraEstimate')&&!has('planned'));
+ if(!fromKids){
   const all=kids.filter(c=>B(c.bucket));
-  if(all.length&&known.length===all.length&&sumKnown>0){for(const c of all)out[B(c.bucket)]+=E*ch(c)/sumKnown}
-  else if(all.length){for(const c of all)out[B(c.bucket)]+=E/all.length}
-  else out.remaining+=E;
+  if(all.length){for(const c of all)out[B(c.bucket)]+=E/all.length}else out.remaining+=E;
   out.noEst=0;
  } else for(const c of known)out[B(c.bucket)]+=ch(c);
  return out}
@@ -431,7 +432,7 @@ function renderOverview(){const body=TEAMS.map(t=>{const rows=working.records.fi
   const hDone=V2?sp.current:all.reduce((s,r)=>{const d=doneEstimate(r);return s+d.confirmed+d.unverified},0),adDone=ad.reduce((s,r)=>{const d=doneEstimate(r);return s+d.confirmed+d.unverified},0);
   const seg=(k,v)=>v?'<span class="seg '+k+'" style="width:'+(v/n*100).toFixed(2)+'%"></span>':'';
   return '<tr class="click" data-go="'+t+'"><td class="ov-team">'+escape(BASE.teams[t])+'</td><td>'+hoursBar(sp,{cls:'ov-bar'})+'</td><td><span class="ov-num">'+c.current+'<small>задач · '+nf.format(hDone)+' год</small></span></td><td><span class="ov-num">'+c.previous+'<small>задач</small></span></td><td><span class="ov-num">'+c.remaining+'<small>задач</small></span></td><td><span class="ov-num">'+ad.length+'<small>рядків · '+nf.format(adDone)+' год зроблено</small></span></td><td><span class="ov-num">'+all.length+'</span></td>'+(HAS_UNTOUCHED?'<td><span class="ov-num muted">'+ns+'<small>не взято в роботу</small></span></td>':'')+'</tr>'}).join('');
- $('#overviewView').innerHTML='<div class="section-title"><div><h2>Усі команди · динаміка розробки</h2><p>'+escape(V2?'Sprint '+BASE.sprint+' · Jira '+fmtDate(BASE.generated):'Архівний знімок 30.11.2026')+' · задачі зі звіту, без завершених до спринту рядків</p></div></div><div class="legend"><span><i class="sq prior"></i>Зроблено до спринту</span><span><i class="sq current"></i>Зроблено в спринті</span><span><i class="sq"></i>Залишилось</span></div><div class="panel"><table class="ov-table"><thead><tr><th>Команда</th><th>Прогрес розробки</th><th>Зроблено в спринті</th><th>Зроблено до спринту</th><th>Залишилось</th><th>Ad-hoc</th><th>Рядків у звіті</th>'+(HAS_UNTOUCHED?'<th>Не взято в роботу</th>':'')+'</tr></thead><tbody>'+body+'</tbody></table></div><p class="count-hint" style="margin-top:10px">Прогрес рахується в годинах за оцінками: для Story — її план (Back-End + Front-End + iOS + Android), розподілений між її задачами; для окремої задачі — її оцінка. Задачі без оцінки показано окремо. Наведіть на смугу, щоб побачити деталі. Натисніть на команду, щоб відкрити її звіт.</p>';
+ $('#overviewView').innerHTML='<div class="section-title"><div><h2>Усі команди · динаміка розробки</h2><p>'+escape(V2?'Sprint '+BASE.sprint+' · Jira '+fmtDate(BASE.generated):'Архівний знімок 30.11.2026')+' · задачі зі звіту, без завершених до спринту рядків</p></div></div><div class="legend"><span><i class="sq prior"></i>Зроблено до спринту</span><span><i class="sq current"></i>Зроблено в спринті</span><span><i class="sq"></i>Залишилось</span></div><div class="panel"><table class="ov-table"><thead><tr><th>Команда</th><th>Прогрес розробки</th><th>Зроблено в спринті</th><th>Зроблено до спринту</th><th>Залишилось</th><th>Ad-hoc</th><th>Рядків у звіті</th>'+(HAS_UNTOUCHED?'<th>Не взято в роботу</th>':'')+'</tr></thead><tbody>'+body+'</tbody></table></div><p class="count-hint" style="margin-top:10px">Прогрес рахується в годинах за оцінками: для Story — її план (Back-End + Front-End + iOS + Android), розподілений порівну між її задачами; для окремої задачі — її оцінка. Задачі без оцінки показано окремо. Наведіть на смугу, щоб побачити деталі. Натисніть на команду, щоб відкрити її звіт.</p>';
  $('#overviewView').querySelectorAll('[data-go]').forEach(tr=>tr.addEventListener('click',()=>{selected=tr.dataset.go;expanded.clear();render();window.scrollTo(0,0)}))}
 function renderDQ(){const off=BASE.offBoard||[],un=BASE.unassigned||[],w=BASE.warnings||[];
  const li=(k,name,extra)=>'<li>'+link(k)+' '+escape(name||'')+(extra?' <span class="muted">· '+extra+'</span>':'')+'</li>';
