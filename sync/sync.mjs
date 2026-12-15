@@ -3,6 +3,7 @@
 // Env: JIRA_EMAIL, JIRA_API_TOKEN, FIREBASE_SERVICE_ACCOUNT (JSON),
 //      SPRINT (optional "149"), REQUESTED_BY (optional email), RUN_URL (optional), DRY_RUN=1 (no writes)
 import { readFile, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { Jira } from './lib/jira.mjs';
 import { normalize, buildRows, ISSUE_FIELDS, makeHelpers } from './lib/build.mjs';
 import { loadReleaseGoals } from './lib/goals.mjs';
@@ -190,7 +191,12 @@ async function main() {
     const r = cur.records.filter(x => x.team === t), a = cur.adHoc.filter(x => x.team === t);
     log(`   ${cfg.teams[t].title.padEnd(18)} релиз ${r.filter(x => x.release).length}, план ${r.filter(x => !x.release).length}, ad-hoc ${a.length}`);
   }
-  if (size > 950_000) throw new Error(`Знімок завеликий для Firestore (${Math.round(size / 1024)} КБ)`);
+  // Firestore documents are limited to 1 MiB: store the snapshot gzip-compressed (base64), split into parts if needed.
+  const packed = gzipSync(Buffer.from(JSON.stringify(snapshot))).toString('base64');
+  const PART = 900_000;
+  const parts = [];
+  for (let i = 0; i < packed.length; i += PART) parts.push(packed.slice(i, i + PART));
+  log(`  стиснутий знімок: ${Math.round(packed.length / 1024)} КБ, частин: ${parts.length}`);
 
   const reportId = `sprint-${n}`;
   if (DRY) {
@@ -202,22 +208,39 @@ async function main() {
   // ---- Write -------------------------------------------------------------------------
   const d = await firestore();
   const ref = d.doc(`reports/${reportId}`);
-  const exists = (await ref.get()).exists;
-  await d.doc(`reports/${reportId}/jira/snapshot`).set(snapshot);
+  const before = await ref.get();
+  const exists = before.exists;
+  // Safety copy of colleagues' edits before anything is written.
+  if (exists && before.data().patch) {
+    await d.doc(`reports/${reportId}/backups/${generated.replace(/[:.]/g, '-')}`).set({ at: generated, reason: 'перед синхронізацією', revision: before.data().revision || 0, patch: before.data().patch });
+    const pt = before.data().patch;
+    log(`  резервна копія правок збережена: ревізія ${before.data().revision || 0}, правок рядків ${Object.keys(pt.records || {}).length}, дочірніх ${Object.keys(pt.children || {}).length}, доданих ${(pt.additions || []).length}, прихованих ${(pt.deleted || []).length}, історія ${(pt.history || []).length}`);
+  }
+  const snapRef = d.doc(`reports/${reportId}/jira/snapshot`);
+  const oldParts = exists ? ((await snapRef.get()).data()?.parts || 1) : 0;
+  await snapRef.set({ encoding: 'gzip-base64', parts: parts.length, generated, data: parts[0] });
+  for (let i = 1; i < parts.length; i++) await d.doc(`reports/${reportId}/jira/snapshot-${i}`).set({ data: parts[i] });
+  for (let i = parts.length; i < oldParts; i++) await d.doc(`reports/${reportId}/jira/snapshot-${i}`).delete();
   let migration = null;
-  const remigrate = exists && process.env.REMIGRATE === '1' && ((await ref.get()).data().revision || 0) === 0;
+  const remigrate = exists && process.env.REMIGRATE === '1' && (before.data().revision || 0) === 0;
   if (remigrate) log('  Повторный перенос правок: в новом отчёте ещё нет ручных изменений');
   if (!exists || remigrate) {
     let patch = emptyPatch(generated);
+    let source = null, opts = null;
     if (n === 149) {
-      const archive = await d.doc('reports/current').get();
-      if (archive.exists && archive.data().patch) {
-        const res = migrateArchiveEdits(archive.data().patch, snapshot, { fromSprint: '149' });
-        patch = res.patch;
-        migration = res.report;
-        log(`  Перенос правок из архива: перенесено ${migration.moved.length}, слито с Jira ${migration.merged.length}, оставлено ручными ${migration.keptManual.length}, не перенесено ${migration.dropped.length}, совпало с Jira ${migration.redundant.length}`);
-        await d.doc(`reports/${reportId}/jira/migration`).set({ at: generated, ...migration });
-      }
+      source = await d.doc('reports/current').get();
+      opts = { fromSprint: '149' };
+    } else {
+      // Plan edits made for this sprint inside the previous sprint's report ("наступний спринт" view).
+      source = await d.doc(`reports/sprint-${n - 1}`).get();
+      opts = { prefix: 'next|', periodTag: 'next', sprintLabel: `Sprint ${n}`, sourceTitle: `плану на Sprint ${n} у звіті Sprint ${n - 1}` };
+    }
+    if (source?.exists && source.data().patch) {
+      const res = migrateArchiveEdits(source.data().patch, snapshot, opts);
+      patch = res.patch;
+      migration = res.report;
+      log(`  Перенос правок: перенесено ${migration.moved.length}, слито с Jira ${migration.merged.length}, оставлено ручными ${migration.keptManual.length}, не перенесено ${migration.dropped.length}, совпало с Jira ${migration.redundant.length}`);
+      await d.doc(`reports/${reportId}/jira/migration`).set({ at: generated, from: source.ref.path, ...migration });
     }
     await ref.set({ patch, revision: 0, ...(exists ? {} : { createdAt: FieldValue.serverTimestamp() }), updatedAt: FieldValue.serverTimestamp(), updatedBy: 'синхронизация' }, { merge: true });
   }

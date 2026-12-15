@@ -187,3 +187,29 @@ test('added during sprint: row flagged only when all its sprint items came late'
   assert.equal(res.records.find(r => r.key === 'PC-20').addedLater, undefined);
   assert.equal(res.records.find(r => r.key === 'PC-23').addedLater, '2026-12-08T10:00:00Z');
 });
+
+test('plan edits for the next sprint move from the previous report (next| prefix)', () => {
+  const snapshot = { generated: 'x', jiraSprints: {}, records: [
+    { key: 'PC-1', team: 'payments', name: 'A', status: 'To Do', jiraEstimate: 5, children: [{ key: 'PC-2', name: 'c', status: 'To Do', jiraEstimate: 1 }] },
+    { key: 'PC-3', team: 'payments', name: 'B', status: 'To Do', jiraEstimate: 2, children: [] },
+  ], adHoc: [] };
+  const old = { records: {
+      'next|team:payments|key:PC-1': { note: 'важливо', planned: 8 },
+      'team:payments|key:PC-9': { note: 'правка звіту поточного спринту' },
+      'next|team:payments|key:PC-404': { note: 'нема в Jira' } },
+    children: { 'next|team:payments|key:PC-1': { 'child:PC-2': { note: 'дочірня' } } },
+    additions: [{ name: 'Ручний рядок', team: 'payments', category: 'nextPlan', period: 'next', kind: 'task', _manualId: 'manual-1' }],
+    deleted: ['next|team:payments|key:PC-3', 'team:payments|key:PC-1'],
+    orders: { ['nextPlan\u0001payments\u0001План · Story']: ['next|team:payments|key:PC-3', 'next|team:payments|key:PC-1'], ['records\u0001payments\u0001X']: ['team:payments|key:PC-9'] },
+    removedChildren: {}, extraChildren: {} };
+  const { patch, report } = migrateArchiveEdits(old, snapshot, { prefix: 'next|', periodTag: 'next', sprintLabel: 'Sprint 150', sourceTitle: 'плану' });
+  assert.deepEqual(patch.records['team:payments|key:PC-1'], { jiraEstimate: 8, note: 'важливо' });
+  assert.equal(Object.keys(patch.records).length, 1);
+  assert.deepEqual(patch.children['team:payments|key:PC-1'], { 'child:PC-2': { note: 'дочірня' } });
+  assert.equal(patch.additions.length, 1);
+  assert.deepEqual(patch.deleted, ['team:payments|key:PC-3']);
+  assert.deepEqual(patch.orders['records\u0001payments\u0001План · Story'], ['team:payments|key:PC-3', 'team:payments|key:PC-1']);
+  assert.equal(patch.orders['records\u0001payments\u0001X'], undefined);
+  assert.equal(report.dropped.length, 1);
+  assert.equal(old.records['next|team:payments|key:PC-1'].note, 'важливо');
+});

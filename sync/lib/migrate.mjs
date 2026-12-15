@@ -14,8 +14,7 @@ export function emptyPatch(generated) {
  * @param snapshot new v2 snapshot (records + adHoc)
  * @returns {patch, report}
  */
-export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149' } = {}) {
-  const prefix = `next${fromSprint}|`;
+export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149', prefix = `next${fromSprint}|`, periodTag = fromSprint, sourceTitle = 'архіву «Sprint 148 → 149 (знімок 30.11)»', sprintLabel = `Sprint ${fromSprint}` } = {}) {
   const patch = emptyPatch(snapshot.generated);
   const report = { moved: [], merged: [], keptManual: [], dropped: [], redundant: [] };
   const rows = [...snapshot.records, ...snapshot.adHoc];
@@ -33,7 +32,7 @@ export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149' } =
   for (const [oldId, mod] of Object.entries(oldPatch.records || {})) {
     if (!isNext(oldId)) continue;
     const id = newIdFor(oldId);
-    if (!id) { report.dropped.push({ id: oldId, why: 'задачи нет в Sprint 149 по данным Jira' }); continue; }
+    if (!id) { report.dropped.push({ id: oldId, why: `задачи нет в ${sprintLabel} по данным Jira` }); continue; }
     const row = byKey.get(keyFromOld(oldId));
     const out = {};
     if (mod.name != null && mod.name !== row.name) out.name = mod.name;
@@ -50,7 +49,7 @@ export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149' } =
   // Child overrides / removals / extra children.
   for (const [oldParent, kids] of Object.entries(oldPatch.children || {})) {
     const id = newIdFor(oldParent);
-    if (!id) { if (isNext(oldParent)) report.dropped.push({ id: oldParent, why: 'родительской Story нет в Sprint 149' }); continue; }
+    if (!id) { if (isNext(oldParent)) report.dropped.push({ id: oldParent, why: `родительской Story нет в ${sprintLabel}` }); continue; }
     const row = byKey.get(keyFromOld(oldParent));
     for (const [childId, mod] of Object.entries(kids || {})) {
       const ck = childId.replace(/^child:/, '');
@@ -88,7 +87,7 @@ export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149' } =
 
   // Manually added rows.
   for (const add of oldPatch.additions || []) {
-    const forNext = add.period === fromSprint || ['nextPlan', 'nextPlanAdHoc'].includes(add.category);
+    const forNext = add.period === periodTag || ['nextPlan', 'nextPlanAdHoc'].includes(add.category);
     if (!forNext) continue;
     const row = add.key && byKey.get(add.key);
     if (row) { report.merged.push({ key: add.key, team: row.team, why: 'теперь приходит из Jira — дубликат не создаётся' }); continue; }
@@ -103,11 +102,25 @@ export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149' } =
     report.keptManual.push({ key: add.key || null, name: add.name, team: add.team });
   }
 
+  // Manual ordering of plan rows and of children inside plan stories.
+  const catMap = { nextPlan: 'records', nextPlanAdHoc: 'adHoc' };
+  for (const [g, ids] of Object.entries(oldPatch.orders || {})) {
+    if (g.startsWith('children\u0001')) {
+      const id = newIdFor(g.slice('children\u0001'.length));
+      if (id) patch.orders['children\u0001' + id] = [...ids];
+      continue;
+    }
+    const [cat, ...rest] = g.split('\u0001');
+    if (!catMap[cat]) continue;
+    const mapped = ids.map(i => newIdFor(i) || (i.startsWith(prefix) ? null : i)).filter(Boolean);
+    if (mapped.length) patch.orders[[catMap[cat], ...rest].join('\u0001')] = mapped;
+  }
+
   patch.history.push({
     at: new Date().toISOString(),
     by: 'синхронізація',
     action: 'migrate',
-    target: 'Перенесення правок з архіву «Sprint 148 → 149 (знімок 30.11)»',
+    target: `Перенесення правок з ${sourceTitle}`,
     before: null,
     after: { moved: report.moved.length, merged: report.merged.length, keptManual: report.keptManual.length, dropped: report.dropped.length, redundant: report.redundant.length },
   });

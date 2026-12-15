@@ -58,7 +58,17 @@ const cloud={
 };
 
 // ---- Report picker and Jira sync controls -------------------------------------------
+let pendingNewReport=null;
+function renderNewSprintBtn(list){
+ const b=$('#newSprintBtn');if(!b)return;
+ const snap=window.__reportSnapshot,n=snap?.format==='sprint-report-v2'?snap.nextSprint:null;
+ const top=Math.max(...list.filter(r=>!r.archive).map(r=>r.sprint||0));
+ const show=!!n&&!!window.SYNC_ENDPOINT&&snap.sprint===top&&!list.some(r=>r.sprint===n);
+ b.hidden=!show;if(show)b.textContent='＋ Новий звіт: Sprint '+n;
+ if(pendingNewReport&&list.some(r=>r.id===pendingNewReport)){const id=pendingNewReport;pendingNewReport=null;location.hash='r='+id;location.reload()}
+}
 function renderReportPicker(list){
+ renderNewSprintBtn(list);
  const sel=$('#reportSelect');if(!sel)return;
  sel.innerHTML=list.map(r=>'<option value="'+esc(r.id)+'"'+(r.id===reportId?' selected':'')+'>'+esc(r.title||r.id)+'</option>').join('');
  sel.hidden=list.length<2;
@@ -95,6 +105,20 @@ $('#syncBtn')?.addEventListener('click',async()=>{
  }
 });
 
+$('#newSprintBtn')?.addEventListener('click',async()=>{
+ const n=window.__reportSnapshot?.nextSprint;if(!n)return;
+ if(!confirm('Створити звіт за Sprint '+n+'?\n\nПравки плану на Sprint '+n+' з поточного звіту буде перенесено в новий звіт. Поточний звіт залишиться без змін.'))return;
+ const b=$('#newSprintBtn');b.disabled=true;
+ renderSyncState({...(lastSyncState||{}),state:'requested'});
+ try{
+  const token=await auth.currentUser.getIdToken();
+  const res=await fetch(window.SYNC_ENDPOINT.replace(/\/$/,'')+'/sync',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({sprint:String(n)})});
+  const body=await res.json().catch(()=>({}));
+  if(!res.ok)throw new Error(body.error||('HTTP '+res.status));
+  pendingNewReport='sprint-'+n;
+ }catch(e){renderSyncState({...(lastSyncState||{}),state:'error',error:'запит не надіслано: '+e.message});b.disabled=false}
+});
+
 function watchIndex(){
  stopIndex=onSnapshot(doc(db,'reports','index'),s=>{
   const d=s.exists()?s.data():{};
@@ -102,6 +126,16 @@ function watchIndex(){
   renderSyncState(lastSyncState);
   renderReportPicker(d.reports?.length?d.reports:[ARCHIVE]);
  },e=>{console.warn('index subscription failed',e)});
+}
+
+// Snapshots are stored gzip-compressed (base64), possibly split into parts (Firestore 1 MiB limit).
+async function unpackSnapshot(id,d){
+ if(d.encoding!=='gzip-base64')return d;
+ let b64=d.data||'';
+ for(let i=1;i<(d.parts||1);i++){const p=await getDoc(doc(db,'reports',id,'jira','snapshot-'+i));if(!p.exists())throw new Error('Частина знімка '+i+' відсутня');b64+=p.data().data}
+ const bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));
+ const text=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+ return JSON.parse(text);
 }
 
 // ---- Boot ---------------------------------------------------------------------------
@@ -128,7 +162,7 @@ async function boot(){
  if(reportId!=='current'){
   const j=await getDoc(doc(db,'reports',reportId,'jira','snapshot'));
   if(!j.exists())throw new Error('Дані Jira для звіту '+reportId+' ще не завантажені');
-  base=j.data();
+  base=await unpackSnapshot(reportId,j.data());
  }
  if(!hasSeed(base))throw new Error('Неприпустимий формат звіту у Firestore');
  loadedGenerated=data.meta?.snapshotGenerated||base.generated||null;
