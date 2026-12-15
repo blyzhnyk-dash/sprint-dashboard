@@ -79,7 +79,7 @@ async function main() {
 
   // ---- Issues --------------------------------------------------------------
   log('2/6 Задачи спринтов');
-  const fields = [...ISSUE_FIELDS, cfg.fields.team, cfg.fields.sprint];
+  const fields = [...ISSUE_FIELDS, cfg.fields.team, cfg.fields.sprint, ...Object.values(cfg.fields.storyHours || {})];
   const issues = new Map();
   const add = list => { for (const raw of list) issues.set(raw.key, normalize(raw, cfg)); };
   const sprintIssues = async sprints => {

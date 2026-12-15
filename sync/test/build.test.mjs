@@ -214,3 +214,18 @@ test('plan edits for the next sprint move from the previous report (next| prefix
   assert.equal(report.dropped.length, 1);
   assert.equal(old.records['next|team:payments|key:PC-1'].note, 'важливо');
 });
+
+test('story plan hours come from Back-End + Front-End + iOS + Android hrs, not original estimate', () => {
+  const r = (key, f) => ({ key, id: key, fields: { summary: key, status: { name: 'New' }, issuetype: { name: f.type }, labels: [], issuelinks: [], subtasks: [],
+    timetracking: { originalEstimateSeconds: 4 * 3600 }, customfield_10400: { id: PAY }, customfield_10104: [], ...f.h } });
+  const s = normalize(r('CB-1', { type: 'Story', h: { customfield_10743: 13, customfield_10744: 0, customfield_11578: 2, customfield_11577: null } }), cfg);
+  const t = normalize(r('CB-2', { type: 'Task', h: { customfield_10743: 13 } }), cfg);
+  const z = normalize(r('CB-3', { type: 'Story', h: { customfield_10743: 0, customfield_11578: 0 } }), cfg);
+  const issues = new Map([s, t, z].map(i => [i.key, i]));
+  const out = buildRows(cfg, { issues, sprintKeys: new Set(['CB-1', 'CB-2', 'CB-3']), plans: new Map(), history: new Map(), period: 'current', sprintStart });
+  const get = k => [...out.records, ...out.adHoc].find(x => x.key === k);
+  assert.equal(get('CB-1').jiraEstimate, 15);
+  assert.equal(get('CB-1').jiraOriginalEstimate, 4);
+  assert.equal(get('CB-2').jiraEstimate, 4);
+  assert.equal(get('CB-3').jiraEstimate, 4);
+});

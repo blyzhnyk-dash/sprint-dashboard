@@ -28,6 +28,9 @@ export function normalize(raw, cfg) {
     if (l.outwardIssue) ganttParents.push(l.outwardIssue.key); // "<this> is child of <outward>"
   }
   const secs = f.timetracking?.originalEstimateSeconds;
+  // Story plan hours agreed at grooming: sum of the per-platform hour fields (Back-End, Front-End, iOS, Android).
+  const hourVals = Object.values(cfg.fields.storyHours || {}).map(id => f[id]).filter(v => typeof v === 'number' && Number.isFinite(v));
+  const devHours = hourVals.length && hourVals.some(v => v > 0) ? hourVals.reduce((a, b) => a + b, 0) : null;
   return {
     key: raw.key,
     id: raw.id,
@@ -39,6 +42,7 @@ export function normalize(raw, cfg) {
     jiraTeamId: team?.id || (typeof team === 'string' ? team : null),
     jiraTeamName: team?.name || null,
     estimate: Number.isFinite(secs) ? Math.round(secs / 36) / 100 : null,
+    devHours,
     sprints,
     parentKey: f.parent?.key || null,
     subtaskKeys: (f.subtasks || []).map(s => s.key),
@@ -193,7 +197,8 @@ export function buildRows(cfg, ctx) {
 
     const sumKids = kids.filter(k => !H.CANCEL.has(k.status)).reduce((n, k) => (k.jiraEstimate == null ? n : (n ?? 0) + k.jiraEstimate), null);
     const story = H.isStory(top) || kids.length > 0;
-    const estimate = top.estimate ?? (story ? sumKids : null);
+    const fromDevHours = H.isStory(top) && top.devHours != null;
+    const estimate = fromDevHours ? top.devHours : (top.estimate ?? (story ? sumKids : null));
     const section = plan ? SECTION[plan.category] || SECTION.Unclear : (story && H.isStory(top) ? SECTION.story : SECTION.tech);
     const row = {
       team: teamId,
@@ -204,7 +209,7 @@ export function buildRows(cfg, ctx) {
       issueType: top.type,
       kind: H.isStory(top) ? 'story' : kids.length ? 'group' : 'task',
       jiraEstimate: estimate,
-      ...(top.estimate == null && estimate != null ? { estimateFromChildren: true } : {}),
+      ...(fromDevHours ? { estimateSource: 'devHours', ...(top.estimate != null ? { jiraOriginalEstimate: top.estimate } : {}) } : (top.estimate == null && estimate != null ? { estimateFromChildren: true } : {})),
       children: kids,
       reportBucket: bucketOf(top),
       ...addedInfo(top, kids, start),

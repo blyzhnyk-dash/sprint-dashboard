@@ -4,7 +4,13 @@
   "firebaseProjectId": "dasboard-report",
   "fields": {
     "team": "customfield_10400",
-    "sprint": "customfield_10104"
+    "sprint": "customfield_10104",
+    "storyHours": {
+      "Back-End hrs": "customfield_10743",
+      "Front-End hrs": "customfield_10744",
+      "iOS hrs": "customfield_11578",
+      "Android hrs": "customfield_11577"
+    }
   },
   "mainBoard": {
     "id": 20,
