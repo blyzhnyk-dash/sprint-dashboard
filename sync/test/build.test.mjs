@@ -229,3 +229,22 @@ test('story plan hours come from Back-End + Front-End + iOS + Android hrs, not o
   assert.equal(get('CB-2').jiraEstimate, 4);
   assert.equal(get('CB-3').jiraEstimate, 4);
 });
+
+test('untouched rule: planned tasks with no status change during the sprint are marked (from configured sprint)', () => {
+  const r = (key, f) => ({ key, id: key, fields: { summary: key, status: { name: f.status || 'Ready for development' }, issuetype: { name: f.type || 'Task' }, labels: f.labels || [], issuelinks: [], subtasks: [],
+    timetracking: { originalEstimateSeconds: 3600 }, customfield_10400: { id: PAY }, customfield_10104: [] } });
+  const list = [r('PC-1', {}), r('PC-2', { status: 'In Progress' }), r('PC-3', { status: 'Done' }), r('PC-4', { labels: ['ad-hoc'] }), r('PC-5', {})].map(x => normalize(x, cfg));
+  const issues = new Map(list.map(i => [i.key, i]));
+  const history = new Map([
+    ['PC-2', [{ at: '2026-12-05T10:00:00Z', from: 'Ready for development', to: 'In Progress' }]],
+    ['PC-3', [{ at: '2026-12-06T10:00:00Z', from: 'In Progress', to: 'Done' }]],
+    ['PC-5', [{ at: '2026-11-20T10:00:00Z', from: 'New', to: 'Ready for development' }]],
+  ]);
+  const ctx = n => ({ issues, sprintKeys: new Set(list.map(i => i.key)), plans: new Map(), history, period: 'current', sprintNo: n,
+    sprintStart: new Map(cfg.teamOrder.map(t => [t, '2026-12-01T08:00:00Z'])), sprintEnd: new Map(cfg.teamOrder.map(t => [t, '2026-12-14T08:00:00Z'])) });
+  const out = buildRows(cfg, ctx(151));
+  const u = k => !![...out.records, ...out.adHoc].find(x => x.key === k)?.untouched;
+  assert.deepEqual(['PC-1', 'PC-2', 'PC-3', 'PC-4', 'PC-5'].map(u), [true, false, false, false, true]);
+  const old = buildRows(cfg, ctx(150));
+  assert.equal([...old.records].some(x => x.untouched), false);
+});

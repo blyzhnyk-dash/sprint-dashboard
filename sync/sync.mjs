@@ -149,7 +149,8 @@ async function main() {
   log('5/6 История статусов');
   const H = makeHelpers(cfg);
   const doneIssues = [...issues.values()].filter(H.isDone);
-  const history = await jira.statusHistory(doneIssues);
+  // Status history of done issues (completion date) and, from the "untouched" rule's sprint on, of all issues.
+  const history = await jira.statusHistory(n >= (cfg.untouched?.fromSprint ?? Infinity) ? [...issues.values()] : doneIssues);
   // When sprint issues entered the current sprint (for "додано під час спринту").
   let addedAt = new Map();
   try {
@@ -164,7 +165,8 @@ async function main() {
   // ---- Build ----------------------------------------------------------------------
   log('6/6 Сборка отчёта');
   const startOf = (mainS, webS) => new Map(cfg.teamOrder.map(t => [t, (cfg.teams[t].board === 'web' ? webS?.startDate : mainS?.startDate) || null]));
-  const cur = buildRows(cfg, { issues, sprintKeys: curKeys, plans, history, period: 'current', sprintStart: startOf(current, webCurrent), boardKeys: curBoards, addedAt });
+  const endOf = (mainS, webS) => new Map(cfg.teamOrder.map(t => [t, (cfg.teams[t].board === 'web' ? (webS?.completeDate || webS?.endDate) : (mainS?.completeDate || mainS?.endDate)) || null]));
+  const cur = buildRows(cfg, { issues, sprintKeys: curKeys, plans, history, period: 'current', sprintStart: startOf(current, webCurrent), sprintEnd: endOf(current, webCurrent), sprintNo: n, boardKeys: curBoards, addedAt });
   const nxt = next ? buildRows(cfg, { issues, sprintKeys: nextKeys, plans: nextPlans, history, period: 'next', sprintStart: startOf(next, webNext), boardKeys: nextBoards }) : { records: [], adHoc: [], unassigned: [], offBoard: [], warnings: [] };
   warnings.push(...cur.warnings, ...nxt.warnings.map(w => 'наст. спринт: ' + w));
 
@@ -198,6 +200,7 @@ async function main() {
   const size = Buffer.byteLength(JSON.stringify(snapshot));
   const adhocOff = cur.adHoc.filter(r => curBoards.get(r.team) && !curBoards.get(r.team).has(r.key)).length;
   log(`  убрано (нет на доске команды): ${cur.offBoard.length}; ad-hoc не на доске (оставлены): ${adhocOff}`);
+  log(`  не взято в роботу (сховано у звіті): ${cur.records.filter(r => r.untouched).length}`);
   log(`  строк: ${cur.records.length} + ad-hoc ${cur.adHoc.length}; план следующего: ${snapshot.nextPlan.length}; без команды: ${cur.unassigned.length}; предупреждений: ${warnings.length}; размер ${Math.round(size / 1024)} КБ`);
   for (const t of cfg.teamOrder) {
     const r = cur.records.filter(x => x.team === t), a = cur.adHoc.filter(x => x.team === t);

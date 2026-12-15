@@ -228,6 +228,13 @@ export function buildRows(cfg, ctx) {
       offBoard.push({ team: teamId, key: top.key, name: top.name, status: top.status });
       continue;
     }
+    // Planned but never started: no status change of the task or its children during the sprint.
+    if (period === 'current' && !plan && !H.isAdHoc(top) && ctx.sprintNo >= (cfg.untouched?.fromSprint ?? Infinity)) {
+      const from = start ? +new Date(start) : null, endAt = ctx.sprintEnd?.get(teamId), to = endAt ? Math.min(+new Date(endAt), Date.now()) : Date.now();
+      const moved = i => (history.get(i.key) || []).some(h => { const t = +new Date(h.at); return (from == null || t >= from) && t <= to; });
+      const all = [top, ...kids.map(k => issues.get(k.key)).filter(Boolean)];
+      if (!all.some(H.isDone) && !all.some(moved)) row.untouched = true;
+    }
     if (!plan && H.isAdHoc(top)) adHoc.push(row); else records.push(row);
   }
 
