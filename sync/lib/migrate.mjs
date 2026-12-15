@@ -90,7 +90,16 @@ export function migrateArchiveEdits(oldPatch, snapshot, { fromSprint = '149', pr
     const forNext = add.period === periodTag || ['nextPlan', 'nextPlanAdHoc'].includes(add.category);
     if (!forNext) continue;
     const row = add.key && byKey.get(add.key);
-    if (row) { report.merged.push({ key: add.key, team: row.team, why: 'теперь приходит из Jira — дубликат не создаётся' }); continue; }
+    if (row) {
+      // Keep the colleague's planned estimate / note on the Jira row instead of a duplicate.
+      const out = {};
+      const est = add.planned ?? add.jiraEstimate;
+      if (est != null && est !== row.jiraEstimate) out.jiraEstimate = est;
+      if (add.note) out.note = add.note;
+      if (Object.keys(out).length) patch.records[uid(row)] = { ...(patch.records[uid(row)] || {}), ...out };
+      report.merged.push({ key: add.key, team: row.team, why: 'теперь приходит из Jira — дубликат не создаётся', kept: Object.keys(out) });
+      continue;
+    }
     const copy = { ...add };
     delete copy.period; delete copy.in149; delete copy.in148; delete copy.snapshot;
     copy.category = add.category === 'nextPlanAdHoc' ? 'adHoc' : 'records';

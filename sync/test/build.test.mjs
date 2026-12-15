@@ -198,13 +198,14 @@ test('plan edits for the next sprint move from the previous report (next| prefix
       'team:payments|key:PC-9': { note: 'правка звіту поточного спринту' },
       'next|team:payments|key:PC-404': { note: 'нема в Jira' } },
     children: { 'next|team:payments|key:PC-1': { 'child:PC-2': { note: 'дочірня' } } },
-    additions: [{ name: 'Ручний рядок', team: 'payments', category: 'nextPlan', period: 'next', kind: 'task', _manualId: 'manual-1' }],
+    additions: [{ name: 'Ручний рядок', team: 'payments', category: 'nextPlan', period: 'next', kind: 'task', _manualId: 'manual-1' }, { key: 'PC-3', name: 'B', team: 'payments', category: 'nextPlan', period: 'next', planned: 20, _manualId: 'manual-2' }],
     deleted: ['next|team:payments|key:PC-3', 'team:payments|key:PC-1'],
     orders: { ['nextPlan\u0001payments\u0001План · Story']: ['next|team:payments|key:PC-3', 'next|team:payments|key:PC-1'], ['records\u0001payments\u0001X']: ['team:payments|key:PC-9'] },
     removedChildren: {}, extraChildren: {} };
   const { patch, report } = migrateArchiveEdits(old, snapshot, { prefix: 'next|', periodTag: 'next', sprintLabel: 'Sprint 150', sourceTitle: 'плану' });
   assert.deepEqual(patch.records['team:payments|key:PC-1'], { jiraEstimate: 8, note: 'важливо' });
-  assert.equal(Object.keys(patch.records).length, 1);
+  assert.equal(Object.keys(patch.records).length, 2);
+  assert.deepEqual(patch.records['team:payments|key:PC-3'], { jiraEstimate: 20 });
   assert.deepEqual(patch.children['team:payments|key:PC-1'], { 'child:PC-2': { note: 'дочірня' } });
   assert.equal(patch.additions.length, 1);
   assert.deepEqual(patch.deleted, ['team:payments|key:PC-3']);
