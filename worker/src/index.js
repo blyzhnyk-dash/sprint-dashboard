@@ -1,7 +1,7 @@
 // Cloudflare Worker: the dashboard's "Обновить из Jira" button calls POST /sync.
 // It checks that the caller is an invited dashboard user and starts the GitHub Actions sync.
 //
-// Vars (wrangler.toml): FIREBASE_PROJECT_ID, GITHUB_REPO, WORKFLOW_FILE, ALLOWED_ORIGIN
+// Vars (wrangler.toml): FIREBASE_PROJECT_ID, GITHUB_REPO, WORKFLOW_FILE, ALLOWED_ORIGIN, SYNC_ADMINS (comma-separated emails)
 // Secret: GH_DISPATCH_TOKEN (fine-grained PAT, this repository only, "Actions: Read and write")
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com';
@@ -55,6 +55,9 @@ export default {
     catch { return json({ error: 'Увійдіть у дашборд заново' }, 401, cors); }
     if (!(await isInvited(token, env.FIREBASE_PROJECT_ID))) return json({ error: 'Немає доступу до звіту' }, 403, cors);
 
+    const admins = (env.SYNC_ADMINS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+    if (!admins.includes(String(user.email).toLowerCase())) return json({ error: 'Оновлення з Jira доступне лише адміністратору дашборду' }, 403, cors);
+
     let body = {};
     try { body = await request.json(); } catch {}
     const sprint = /^\d{2,4}$/.test(String(body.sprint || '')) ? String(body.sprint) : '';
@@ -67,7 +70,7 @@ export default {
         'X-GitHub-Api-Version': '2022-11-28',
         'User-Agent': 'sprint-dashboard-worker',
       },
-      body: JSON.stringify({ ref: 'main', inputs: { requested_by: user.email, sprint } }),
+      body: JSON.stringify({ ref: 'main', inputs: { requested_by: user.email, sprint, new_report: body.mode === 'new' && sprint ? 'true' : 'false' } }),
     });
     if (gh.status !== 204) {
       const text = await gh.text();

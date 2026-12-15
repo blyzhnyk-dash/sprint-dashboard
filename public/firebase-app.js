@@ -63,7 +63,7 @@ function renderNewSprintBtn(list){
  const b=$('#newSprintBtn');if(!b)return;
  const snap=window.__reportSnapshot,n=snap?.format==='sprint-report-v2'?snap.nextSprint:null;
  const top=Math.max(...list.filter(r=>!r.archive).map(r=>r.sprint||0));
- const show=!!n&&!!window.SYNC_ENDPOINT&&snap.sprint===top&&!list.some(r=>r.sprint===n);
+ const show=isSyncAdmin()&&!!n&&!!window.SYNC_ENDPOINT&&snap.sprint===top&&!list.some(r=>r.sprint===n);
  b.hidden=!show;if(show)b.textContent='＋ Новий звіт: Sprint '+n;
  if(pendingNewReport&&list.some(r=>r.id===pendingNewReport)){const id=pendingNewReport;pendingNewReport=null;location.hash='r='+id;location.reload()}
 }
@@ -75,11 +75,15 @@ function renderReportPicker(list){
 }
 $('#reportSelect')?.addEventListener('change',e=>{location.hash='r='+e.target.value;location.reload()});
 
+const isSyncAdmin=()=>(window.SYNC_ADMINS||[]).map(x=>x.toLowerCase()).includes(String(auth.currentUser?.email||'').toLowerCase());
+const reportLocked=()=>!!(window.__reportMeta?.frozen||window.__reportSnapshot?.sprintState==='closed');
 function renderSyncState(sync){
  const box=$('#syncStatus'),btn=$('#syncBtn');if(!box||!btn)return;
  const endpoint=window.SYNC_ENDPOINT;
- btn.disabled=!endpoint||sync?.state==='running';
- btn.title=endpoint?'Завантажити актуальні дані з Jira. Ручні правки зберігаються.':'Кнопка запрацює після налаштування Cloudflare Worker';
+ btn.hidden=!isSyncAdmin();
+ btn.disabled=!endpoint||sync?.state==='running'||reportLocked();
+ btn.title=reportLocked()?'Спринт закрито — дані зафіксовано, оновлення з Jira заблоковано':endpoint?'Завантажити актуальні дані з Jira. Ручні правки зберігаються.':'Кнопка запрацює після налаштування Cloudflare Worker';
+ if(reportLocked())btn.textContent='🔒 Спринт закрито';
  box.className='sync-state '+(sync?.state||'none');
  if(!sync){box.textContent='Jira: ще не синхронізувалося';return}
  const last=sync.lastSuccessAt?'останнє оновлення '+fmtTime(sync.lastSuccessAt):'успішних оновлень ще не було';
@@ -107,12 +111,12 @@ $('#syncBtn')?.addEventListener('click',async()=>{
 
 $('#newSprintBtn')?.addEventListener('click',async()=>{
  const n=window.__reportSnapshot?.nextSprint;if(!n)return;
- if(!confirm('Створити звіт за Sprint '+n+'?\n\nПравки плану на Sprint '+n+' з поточного звіту буде перенесено в новий звіт. Поточний звіт залишиться без змін.'))return;
+ if(!confirm('Створити звіт за Sprint '+n+'?\n\nСпершу поточний спринт отримає фінальне оновлення з Jira (якщо він уже закритий у Jira) і буде зафіксований. Правки плану на Sprint '+n+' перенесуться в новий звіт. Ручні правки поточного звіту не зміняться.'))return;
  const b=$('#newSprintBtn');b.disabled=true;
  renderSyncState({...(lastSyncState||{}),state:'requested'});
  try{
   const token=await auth.currentUser.getIdToken();
-  const res=await fetch(window.SYNC_ENDPOINT.replace(/\/$/,'')+'/sync',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({sprint:String(n)})});
+  const res=await fetch(window.SYNC_ENDPOINT.replace(/\/$/,'')+'/sync',{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({sprint:String(n),mode:'new'})});
   const body=await res.json().catch(()=>({}));
   if(!res.ok)throw new Error(body.error||('HTTP '+res.status));
   pendingNewReport='sprint-'+n;
@@ -167,6 +171,7 @@ async function boot(){
  if(!hasSeed(base))throw new Error('Неприпустимий формат звіту у Firestore');
  loadedGenerated=data.meta?.snapshotGenerated||base.generated||null;
  window.__reportSnapshot=base;
+ window.__reportMeta=data.meta||{};
  cloudRevision=data.revision||0;
  cloud.initialPatch=data.patch||null;
  cloud.userEmail=auth.currentUser?.email||null;

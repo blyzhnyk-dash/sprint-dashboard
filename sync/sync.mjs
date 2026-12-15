@@ -40,8 +40,6 @@ const overlap = (a, b) => {
 
 async function main() {
   const jira = new Jira({ baseUrl: cfg.jiraBaseUrl, email: process.env.JIRA_EMAIL, token: process.env.JIRA_API_TOKEN, log });
-  await setSyncState({ state: 'running', startedAt: started.toISOString(), requestedBy: process.env.REQUESTED_BY || null, runUrl: process.env.RUN_URL || null, error: null });
-
   // ---- Sprints -------------------------------------------------------------
   log('1/6 Спринты');
   const main = (await jira.boardSprints(cfg.mainBoard.id)).filter(s => sprintNumber(s, cfg.mainBoard.sprintPattern) != null);
@@ -52,6 +50,19 @@ async function main() {
     : main.filter(s => s.state === 'active').sort((a, b) => sprintNumber(b, cfg.mainBoard.sprintPattern) - sprintNumber(a, cfg.mainBoard.sprintPattern))[0];
   if (!current) throw new Error(wanted ? `Спринт All Sprint ${wanted} не знайдено на дошці ${cfg.mainBoard.id}` : 'Немає активного спринту All Sprint');
   const n = sprintNumber(current, cfg.mainBoard.sprintPattern);
+  const FINAL = process.env.FINAL === '1';
+  const NEW_REPORT = process.env.NEW_REPORT === '1';
+  // Closed sprints are locked: only one final refresh right after closing (when the next report is created).
+  let frozen = false;
+  if (!DRY) { const d0 = await firestore(); frozen = !!(await d0.doc(`reports/sprint-${n}`).get()).data()?.meta?.frozen; }
+  if (FINAL) {
+    if (current.state !== 'closed') { log(`Sprint ${n} ще активний — фінальне оновлення не потрібне`); return; }
+    if (frozen) { log(`Sprint ${n} уже зафіксовано — пропускаю`); return; }
+  } else {
+    if (frozen || current.state === 'closed') throw new Error(`Sprint ${n} закрито — оновлення з Jira заблоковано, щоб не змінити підсумки спринту`);
+    if (NEW_REPORT && current.state !== 'active') throw new Error(`Sprint ${n} ще не розпочато в Jira — новий звіт можна створити після старту спринту`);
+  }
+  await setSyncState({ state: 'running', startedAt: started.toISOString(), requestedBy: process.env.REQUESTED_BY || null, runUrl: process.env.RUN_URL || null, error: null });
   const next = main.find(s => sprintNumber(s, cfg.mainBoard.sprintPattern) === n + 1) || null;
   const webFor = (s, fallbackAfter) => {
     if (!s) return null;
@@ -164,6 +175,7 @@ async function main() {
     format: 'sprint-report-v2',
     generated,
     sprint: n,
+    sprintState: current.state,
     release,
     nextSprint: next ? n + 1 : null,
     nextRelease: next ? nextRelease : null,
@@ -245,7 +257,8 @@ async function main() {
     await ref.set({ patch, revision: 0, ...(exists ? {} : { createdAt: FieldValue.serverTimestamp() }), updatedAt: FieldValue.serverTimestamp(), updatedBy: 'синхронизация' }, { merge: true });
   }
   const title = `Sprint ${n} · реліз ${release}`;
-  await ref.set({ meta: { title, sprint: n, release, snapshotGenerated: generated, warnings: warnings.length } }, { merge: true });
+  await ref.set({ meta: { title, sprint: n, release, snapshotGenerated: generated, warnings: warnings.length, ...(FINAL ? { frozen: true, frozenAt: generated } : {}) } }, { merge: true });
+  if (FINAL) log(`  Sprint ${n} зафіксовано: подальші оновлення з Jira заблоковано`);
 
   const indexRef = d.doc('reports/index');
   const index = (await indexRef.get()).data() || {};

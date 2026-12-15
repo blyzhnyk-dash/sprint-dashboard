@@ -10,3 +10,5 @@ window.FIREBASE_CONFIG = {
 
 // Cloudflare Worker that starts the Jira sync (worker/, deployed by GitHub Actions).
 window.SYNC_ENDPOINT = "https://sprint-dashboard-sync.proeskalampar.workers.dev";
+// Who may run the Jira sync (also enforced by the Worker).
+window.SYNC_ADMINS = ["blyzhnyk@alliancedigital.tech"];
